@@ -778,7 +778,8 @@ const MAXST=MAX_STAGE;
 /* ===== イベントステージ（キンキラ★ステージ） =====
    Wave無限。敵HP = ENEMY_BASE.hp × (1 + hpStep×(Wave-1))^2
    コイン = 通常の coinMul 倍、さらに1Waveごとに +coinStep ずつ増える */
-const EVENT={hpStep:0.4, coinMul:10, coinStep:0.1, spdStep:0.008, spdMax:0.4};
+const EVENT={hpStep:0.4, hpExp:0.03, disFrom:100, disMulti:150, bombFrom:10, coinMul:10, coinStep:0.1, spdStep:0.008, spdMax:0.4};
+// キンキラのHP：(1+hpStep×(w-1))² × e^(hpExp×(w-1))。後半ほど急に硬くなる（100Wave目＝前の400Wave目の約1.2倍）
 // 後半のボスはHPが減ると属性を変える（fromStage=60 → 5-1以降。HPが下の割合を切るたびに変化）
 const BOSS_SHIFT={fromStage:60, at:[0.66,0.33], lateStage:105, lateAt:[0.75,0.5,0.25]};
 // レジェンドチケット：5-1以降のボスから低確率でドロップ（chance=0.03 → 3%）
@@ -859,7 +860,19 @@ const ACTS=[
  {id:'slash',n:'ざんげき',ic:'⚔',col:'#3fc5ff',cd:35,d:'ステージ全体に斬撃！ 射程に関係なく、全部の敵にキャラの攻撃力の60%ダメージ'},
  {id:'paint',n:'ペンキ',  ic:'🖌',col:'#a66bff',cd:24,d:'近くの敵に扇状にペンキ！ いちばん塗ってある属性に変える（塗りなしは無属性・同じなら水→草→炎→光→闇の順）'},
  {id:'rush', n:'ラッシュ',ic:'⚡',col:'#ffc61a',cd:28,d:'敵が射程に入ると、6秒間 攻撃速度2倍'},
+ // ↓ 妨害対策（ずっと効く。複数のキャラにつけると、2枚目から少しずつ弱くなりながら重なる）
+ {id:'gIce', n:'こおりガード',ic:'🧊',col:'#7fd8ff',cd:0,passive:1,d:'同じ壁の味方全員が、水の妨害でこおらなくなる'},
+ {id:'gLight',n:'ベールやぶり',ic:'✨',col:'#ffe14d',cd:0,passive:1,d:'味方全員の攻撃が、光のベールを25%つらぬく（複数で重なる）'},
+ {id:'gDark',n:'やみよけ',ic:'🛡',col:'#8a5cd6',cd:0,passive:1,d:'味方全員、闇の妨害の効果を30%軽くする（複数で重なる）'},
 ];
+const GUARD={light:0.25,dark:0.3,dim:0.8,cap:0.9};   // 2枚目は×0.8、3枚目は×0.64…（最大90%）
+function calcGuard(){const g={ice:new Set(),light:0,dark:0};let nl=0,nd=0;
+  for(let k=0;k<12;k++){const id=S.form[k];if(id==null)continue;const a=acOf(UN(id));if(!a)continue;
+    if(a.type==='gIce')g.ice.add(slotPos(k).r);
+    else if(a.type==='gLight'){g.light+=GUARD.light*Math.pow(GUARD.dim,nl++);}
+    else if(a.type==='gDark'){g.dark+=GUARD.dark*Math.pow(GUARD.dim,nd++);}}
+  g.light=Math.min(GUARD.cap,g.light);g.dark=Math.min(GUARD.cap,g.dark);return g;}
+function acCT(t){return t.passive?'常時':'CT'+t.cd+'秒';}
 const ACD={};ACTS.forEach(a=>ACD[a.id]=a);
 const AC_DROP={normal:0.0003,boss:0.01};   // 敵からのドロップ率（ザコ0.03%、ボス1%）
 function acOf(u){return u&&S.acs?S.acs.find(a=>a.on===u.uid)||null:null;}
@@ -881,7 +894,7 @@ function openAct(u){
   const keys=Object.keys(groups).sort((x,y)=>ACTS.findIndex(t=>t.id===groups[x][0].type)-ACTS.findIndex(t=>t.id===groups[y][0].type)||(groups[x][0].rw?1:0)-(groups[y][0].rw?1:0));
   const rows=keys.map((key,i)=>{const g=groups[key],t=ACD[g[0].type];
     acts['p'+i]=()=>{if(cur){if(S.coins<AC_OFF){toast(`外すのに 🪙${AC_OFF.toLocaleString()} 必要です`);return;}S.coins-=AC_OFF;cur.on=null;}g[0].on=u.uid;save();closeModal();toast(`💿 ${t.n}のアクションをセット！`,'q');renderForm();};
-    return `<button class="stkItem" data-act="p${i}">${acHTML(t.id)}<span class="si"><b>${t.n}</b> <small class="mut">CT${t.cd}秒${g[0].rw?'・書き換え済み':''}</small><br><small>${t.d}</small></span><span class="sc">×${g.length}</span></button>`;}).join('');
+    return `<button class="stkItem" data-act="p${i}">${acHTML(t.id)}<span class="si"><b>${t.n}</b> <small class="mut">${acCT(t)}${g[0].rw?'・書き換え済み':''}</small><br><small>${t.d}</small></span><span class="sc">×${g.length}</span></button>`;}).join('');
   acts.off=()=>{if(!cur)return;if(S.coins<AC_OFF){toast(`外すのに 🪙${AC_OFF.toLocaleString()} 必要です`);return;}S.coins-=AC_OFF;cur.on=null;save();closeModal();toast('アクションコードを外しました（手元に戻ります）');renderForm();};
   acts.rw=()=>{if(cur)acRewrite(cur,()=>{closeModal();renderForm();openAct(u);});};
   openModal(`<h3>💿 アクションコード</h3>
@@ -892,7 +905,7 @@ function openAct(u){
 }
 // バトル中：アクションスキル
 function acTick(k,u,d,dt){
-  const a=acOf(u);if(!a)return;const A=ACD[a.type];
+  const a=acOf(u);if(!a)return;const A=ACD[a.type];if(A.passive)return;
   if(d.acd==null)d.acd=A.cd*0.5+rnd(-1,1);
   if(d.rushT>0)d.rushT-=dt;
   d.acd-=dt;if(d.acd>0)return;
@@ -1032,7 +1045,7 @@ function renderDetail(){
     <div class="stl"><div>⚔ 攻撃 <b>${s.atk}</b></div><div>🎯 射程 <b>${s.rng.toFixed(1)}</b></div><div>⚡ 速度 <b>${(1/s.itv).toFixed(2)}</b></div><div>✨ 足止め <b>${Math.round(s.eff*100)}%</b></div></div>
     <div class="els">特効: ${els}</div>
     <div class="stkRow">${stkOf(u)?`${stkHTML(stkOf(u))}<span><b>${STKD[stkOf(u).type].n}</b> ${rbHTML(stkOf(u).r)}<br><small>${stkText(stkOf(u))}</small></span>`:'<span class="mut">シールなし</span>'}<button class="btn sm" id="dStk">🏷 ${stkOf(u)?'変更':'貼る'}</button></div>
-    <div class="stkRow acRow">${acOf(u)?`${acHTML(acOf(u))}<span><b>${ACD[acOf(u).type].n}</b> <small class="mut">CT${ACD[acOf(u).type].cd}秒</small><br><small>${ACD[acOf(u).type].d}</small></span>`:'<span class="mut">アクションなし</span>'}<button class="btn sm" id="dAct">💿 ${acOf(u)?'変更':'つける'}</button></div>
+    <div class="stkRow acRow">${acOf(u)?`${acHTML(acOf(u))}<span><b>${ACD[acOf(u).type].n}</b> <small class="mut">${acCT(ACD[acOf(u).type])}</small><br><small>${ACD[acOf(u).type].d}</small></span>`:'<span class="mut">アクションなし</span>'}<button class="btn sm" id="dAct">💿 ${acOf(u)?'変更':'つける'}</button></div>
     <div class="row"><button class="btn sm pu" id="dBall">🎨 ボール${u.bonus?`✚${u.bonus}`:''}</button><button class="btn sm" id="dSell">💰 売却${RAR[r].sell}</button></div>
   </div>`;
 }
@@ -1463,7 +1476,7 @@ function openBox(tab){
   if(tab==='ac'){const groups={};S.acs.forEach(a=>{const k=a.type+'|'+(a.rw?1:0);(groups[k]=groups[k]||[]).push(a);});
     body=ACTS.flatMap(t=>[0,1].map(w=>groups[t.id+'|'+w]).filter(Boolean)).map((g,i)=>{const t=ACD[g[0].type],on=g.filter(a=>a.on!=null).length,tgt=g.find(a=>a.on==null)||g[0];
       acts['ar_'+i]=()=>acRewrite(tgt,()=>openBox('ac'));
-      return `<div class="bxRow"><div class="bxIc">${acHTML(t.id,'big')}</div><div class="bxI"><b>${t.n} ×${g.length}</b><small>${t.d}（CT${t.cd}秒）${g[0].rw?'<br>書き換え済み':''}${on?`<br>セット中 ${on}`:''}</small></div>
+      return `<div class="bxRow"><div class="bxIc">${acHTML(t.id,'big')}</div><div class="bxI"><b>${t.n} ×${g.length}</b><small>${t.d}（${acCT(t)}）${g[0].rw?'<br>書き換え済み':''}${on?`<br>セット中 ${on}`:''}</small></div>
         <div class="bxB">${g[0].rw?'':`<button class="btn sm pu" data-act="ar_${i}" ${S.coins<AC_RW?'disabled':''}>書き換え<br>🪙${AC_RW.toLocaleString()}</button>`}</div></div>`;}).join('')||'<div class="mut bxE">アクションコードを持っていません</div>';}
   else 
   if(tab==='char'){
@@ -1836,10 +1849,10 @@ const MAILS=[
 ステージ一覧を横にスライドすると、無属性＋5属性のエレメントステージ（各60ステージ・全部50Wave）が遊べます。1ステージ目は通常の70-15と同じ強さ。エレメントステージは毎Waveに妨害ボスが出ます。15ステージ目からボスが増え、31ステージ目からは妨害ボスが複数出てきます（同じ属性の妨害ボスが複数いると、妨害が少しずつ強くなる。最大3体分）。60ステージ目はボスだけが出てきます。無属性のステージは妨害ボスがいない代わりに敵がとても強く、スプレーやペンキが効きません。通常ステージの30-1をクリアすると解放されます。
 
 【妨害ボス】
-30-1以降とエレメントステージのボスWaveには、属性チェンジしない「妨害ボス」が出ます。炎＝まわりの敵を強化、水＝キャラをこおらせる、草＝敵を回復し続ける、光＝攻撃を無効にするベール、闇＝いる限りキャラの攻撃・射程・速度が半分。水・光・闇の妨害は、その属性に特効を持つキャラなら軽くなります。スプレーやペンキは効きません。
+30-1以降とエレメントステージのボスWaveには、属性チェンジしない「妨害ボス」が出ます。炎＝まわりの敵を強化、水＝キャラをこおらせる、草＝敵を回復し続ける、光＝攻撃を完全に無効にするベール、闇＝いる限りキャラの攻撃・射程・速度が80%ダウン。アクションコードの「こおりガード」「ベールやぶり」「やみよけ」で対策できます。水・光・闇の妨害は、その属性に特効を持つキャラなら軽くなります。スプレーやペンキは効きません。
 
 【ボム】
-30Wave目からは、壁だけをこわすボムが出てきます。ゆっくり歩いて壁にぶつかると大爆発！ レベルMAXの壁でも8割けずられます。ライフは減らしません。
+5-1からは、壁だけをこわすボムが出てきます（20-1からだんだん増える。キンキラは10Wave目から）。ゆっくり歩いて壁にぶつかると大爆発！ レベルMAXの壁でも8割けずられます。ライフは減らしません。
 
 【金色の敵】
 10Waveごとに、10%の確率で金色の小さな敵が出てきます。とても速くてタフで、攻撃をかわすことも。下までたどり着くと横に逃げてしまいますが、倒すとレジェンドチケットが必ずもらえます！
@@ -2042,7 +2055,11 @@ const ET={grunt:{hp:1,sp:0.95,rad:0.27,coin:1},fast:{hp:0.55,sp:1.6,rad:0.22,coi
   gold:{hp:10,sp:2.7,rad:0.19,coin:50},
   bomb:{hp:1.8,sp:0.42,rad:0.28,coin:3,brk:1}};
 // ボム：30Wave目以降に出る。ゆっくり歩いて壁にぶつかると爆発。レベルMAXの壁でも80%けずる。ライフは減らさない
-const BOMB={fromWave:30,per:8,pow:0.8};
+const BOMB={fromStage:60,upStage:285,base:0.3,upPer:300,pow:0.8};   // 5-1から1Waveに平均0.3体、20-1からだんだん増える（300ステージで+1体）
+function bombCount(s,w){let lam;
+  if(B&&B.ev){if(w<EVENT.bombFrom)return 0;lam=0.5+(w-EVENT.bombFrom)/40;}       // キンキラ：10Wave目から（40Waveごとに+1体）
+  else{const e=effS(s);if(e<BOMB.fromStage)return 0;lam=BOMB.base+Math.max(0,e-BOMB.upStage)/BOMB.upPer;}
+  return Math.floor(lam)+(Math.random()<lam%1?1:0);}
 function bombDmg(){const mx=1+0.15*10+0.4*(WALLMAX-10);return Math.round(B.info.segHp*mx*BOMB.pow);}
 // 金色のにげる敵：10Waveごとに10%で出現。ザコの10倍のHP・とても速い・20%で攻撃をかわす・スタンやスロー半減。下まで来たら横に逃げる。倒すとレジェンドチケット確定
 const GOLD={chance:0.1,every:10,hp:10,dodge:0.2,slowRes:0.5};
@@ -2075,11 +2092,14 @@ function breakerField(r){
 }
 function genEventWave(w){
   const el=Math.floor((w-1)/5)%5,n=ENEMY_BASE.count+Math.floor(w*DIFF.countPerWave);
-  const hpB=ENEMY_BASE.hp*Math.pow(1+EVENT.hpStep*(w-1),2),spB=ENEMY_BASE.speed*(1+Math.min(EVENT.spdMax,w*EVENT.spdStep)),q=[];q.hpB=hpB;
+  const hpB=ENEMY_BASE.hp*Math.pow(1+EVENT.hpStep*(w-1),2)*Math.exp(EVENT.hpExp*(w-1)),spB=ENEMY_BASE.speed*(1+Math.min(EVENT.spdMax,w*EVENT.spdStep)),q=[];q.hpB=hpB;
   const mk=(t,e)=>({t,el:e,hp:Math.round(hpB*ET[t].hp*(e>=0?1.1:1)),sp:ET[t].sp*spB});
   for(let i=0;i<n;i++){const x=Math.random(),bc=w>=3?0.1+Math.min(0.12,w*0.006):0;let t='grunt';
     if(x<bc)t='breaker';else if(w>=3&&x<bc+0.18)t='fast';else if(w>=5&&x<bc+0.32)t='tank';q.push(mk(t,Math.random()<0.5?el:-1));}
-  if(w%10===0)q.splice(Math.floor(q.length*0.6),0,mk('boss',el));
+  if(w%10===0)q.splice(Math.floor(q.length*0.6),0,Object.assign(mk('boss',el),w>=EVENT.disFrom?{dis:1}:{}));
+  // 100Wave目から毎Wave妨害ボス、150Wave目から複数（50Waveごとに+1、最大5）
+  if(w>=EVENT.disFrom){const nd=(w>=EVENT.disMulti?Math.min(5,2+Math.floor((w-EVENT.disMulti)/50)):1)-(w%10===0?1:0);
+    for(let k=0;k<nd;k++)q.splice(Math.floor(q.length*(0.25+k*0.15)),0,Object.assign(mk('boss',(el+k)%5),{dis:1,minor:1}));}
   B.info.el=el;
   return q;
 }
@@ -2159,7 +2179,7 @@ function startEvent(rule){
 }
 function genWave(s,w){
   const q=B&&B.ev?genEventWave(w):isES(s)?genESWave(s,w):genWaveN(s,w);
-  if(w>=BOMB.fromWave){const g=q.find(x=>x.t==='grunt')||q[0],bh=g?g.hp/ET[g.t].hp:1,sp0=g?g.sp/ET[g.t].sp:1,nb=1+Math.floor((w-BOMB.fromWave)/BOMB.per);
+  {const nb=bombCount(s,w);const g=q.find(x=>x.t==='grunt')||q[0],bh=g?g.hp/ET[g.t].hp:1,sp0=g?g.sp/ET[g.t].sp:1;
     for(let k=0;k<nb;k++)q.splice(Math.floor(q.length*(0.15+0.7*Math.random())),0,{t:'bomb',el:-1,hp:Math.round(bh*ET.bomb.hp),sp:ET.bomb.sp*sp0});}
   if(w%GOLD.every===0&&Math.random()<GOLD.chance){const g=q.find(x=>x.t==='grunt'),bh=g?g.hp/ET.grunt.hp:q.hpB||Math.max(...q.map(x=>x.hp))/ET.boss.hp;
     const sp0=g?g.sp/ET.grunt.sp:(q[0]?q[0].sp/ET[q[0].t].sp:1);
@@ -2209,14 +2229,14 @@ const DIS={from:435,
   fire:{cd:15,dur:4,def:0.3,spd:1.4,brk:2},     // 炎：防御30%・速度1.4倍・壁こわし2倍を4秒（出現してすぐ）
   water:{cd:10,first:4,n:[2,3],dur:[4,5]},      // 水：キャラを2〜3体 4〜5秒こおらせる
   grass:{rate:0.015,bossRate:0.008},            // 草：毎秒 最大HPの1.5%回復（ボス自身は0.8%）
-  light:{cd:15,first:2,dur:5,miss:0.5},         // 光：5秒間ベール。攻撃が50%で無効
-  dark:{f:0.5},                                  // 闇：いる限り 攻撃・射程・速度が半分
-  resist:{water:0.5,light:0.3,dark:0.75},
+  light:{cd:15,first:2,dur:5,miss:1},           // 光：5秒間ベール。攻撃が100%無効（特効キャラは70%）
+  dark:{red:0.8,resRed:0.6},                     // 闇：いる限り 攻撃・射程・速度が80%ダウン（特効キャラは60%ダウン）
+  resist:{water:0.5,light:0.7},
   maxStack:3};   // 同じ属性の妨害ボスが複数いると少しずつ重なる（最大3体分）
 // 同じ属性の妨害ボスが何体分効いているか（1〜3）
 function disCnt(el){let n=0;for(const o of B.enemies)if(o.dis&&!o.dead&&o.el===el&&o.y>-0.6)n++;return Math.min(DIS.maxStack,n);}
-function disMiss(c,res){return res?DIS.resist.light+0.07*(c-1):DIS.light.miss+0.1*(c-1);}     // 光：50→60→70%（軽減30→37→44%）
-function disDark(c,res){return res?DIS.resist.dark*Math.pow(0.9,c-1):DIS.dark.f*Math.pow(0.85,c-1);}  // 闇：50→43→36%（軽減75→68→61%）       // 特効キャラは軽減：凍結時間×0.5／無効率30%／半減→75%
+function disMiss(c,res){const g=B&&B.grd?B.grd.light:0;return Math.min(1,res?DIS.resist.light+0.1*(c-1):DIS.light.miss)*(1-g);}   // ベールやぶりでつらぬける     // 光：50→60→70%（軽減30→37→44%）
+function disDark(c,res){const g=B&&B.grd?B.grd.dark:0,red=Math.min(0.95,(res?DIS.dark.resRed:DIS.dark.red)+0.05*(c-1))*(1-g);return 1-red;}   // 体数で+5%ずつ、やみよけで軽減  // 闇：50→43→36%（軽減75→68→61%）       // 特効キャラは軽減：凍結時間×0.5／無効率30%／半減→75%
 const DIS_NAME=['こおりの妨害','いやしの妨害','ほのおの妨害','ひかりの妨害','やみの妨害'];
 function hasSup(u,el){const s=statsOf(u);return s.el[el]>0;}
 function fireDef(e){return DIS.fire.def+0.1*((e.fbN||1)-1);}   // 炎：防御30→40→50%
@@ -2229,7 +2249,7 @@ function disTick(e,dt){
       live.forEach(o=>{if(o===e||o.t!=='boss'||o.dis&&o.el===2){o.fbT=DIS.fire.dur;o.fbN=c;}});
       fx({k:'ring',x:e.x,y:e.y,life:0.7,col:'#ff6a2a',r0:0.3,r1:4,w:8});pow(e.x,e.y-0.8,'メラメラ!!','#ff6a2a',1.3);B.shake=Math.max(B.shake,5);}}
   else if(e.el===0){e.dT-=dt;if(e.dT<=0){e.dT=DIS.water.cd;
-      const ks=[];for(let k=0;k<12;k++)if(S.form[k]!=null&&!(B.def[k]&&B.def[k].frz>0))ks.push(k);
+      const gi=B.grd?B.grd.ice:new Set(),ks=[];for(let k=0;k<12;k++)if(S.form[k]!=null&&!(B.def[k]&&B.def[k].frz>0)&&!gi.has(slotPos(k).r))ks.push(k);   // こおりガードの壁はこおらない
       const n=Math.min(ks.length,DIS.water.n[0]+(Math.random()*(DIS.water.n[1]-DIS.water.n[0]+1)|0)+(c-1));
       for(let i=0;i<n;i++){const k=ks.splice(Math.random()*ks.length|0,1)[0],u=UN(S.form[k]),d=B.def[k]||(B.def[k]={cd:0.3,anim:0,ang:0}),p=slotPos(k);
         const t=(rnd(DIS.water.dur[0],DIS.water.dur[1])+0.5*(c-1))*(hasSup(u,0)?DIS.resist.water:1);d.frz=t;d.frzM=t;
@@ -2312,7 +2332,7 @@ function update(dt){
   }
   if(B.mode!=='run')return;
   B.enemies=B.enemies.filter(e=>!e.dead);
-  B.darkN=disCnt(4);B.darkOn=B.darkN>0;
+  B.darkN=disCnt(4);B.darkOn=B.darkN>0;B.grd=calcGuard();
   // defenders
   for(let k=0;k<12;k++){
     const uid=S.form[k];if(uid==null)continue;const u=UN(uid);if(!u)continue;
