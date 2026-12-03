@@ -100,7 +100,8 @@ nav button.on .nb{background:var(--yel);color:#111;}
 @keyframes dono{0%{transform:translate(-50%,-50%) rotate(var(--r)) scale(.3)}20%{transform:translate(-50%,-50%) rotate(var(--r)) scale(1.3)}35%{transform:translate(-50%,-50%) rotate(var(--r)) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) rotate(var(--r)) scale(1)}}
 .ddeb{position:absolute;border:1.5px solid #111;pointer-events:none;z-index:2;}
 .dpuff{position:absolute;width:44px;height:44px;border-radius:50%;background:#eee;border:2.5px solid #111;pointer-events:none;z-index:1;}
-#skBar{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;}
+#skBar{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,0.9fr);gap:4px;}
+#skBar .skn{font-size:10px;white-space:nowrap;}
 .skb{position:relative;overflow:hidden;min-height:58px;border:var(--bd);border-radius:12px;background:#fff;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;cursor:pointer;padding:2px;}
 .skb.ready{background:var(--sc);}
 .skb.ready .ski{animation:skp 1.2s infinite;}
@@ -410,6 +411,17 @@ html[data-theme="mono"] body{filter:grayscale(1) contrast(1.12);}
 .esHead b{font-size:17px;} .esHead span{font-size:11px;font-weight:800;}
 .esLock{background:#fff;border:3px solid #111;border-radius:12px;padding:8px;text-align:center;font-weight:900;font-size:13px;box-shadow:3px 3px 0 #111;}
 .sbtn.esLast{box-shadow:3px 3px 0 #111,0 0 0 3px #ffd23f inset;}
+.itList,.shList{display:flex;flex-direction:column;gap:7px;overflow-y:auto;min-height:0;padding:3px;}
+.itRow,.shRow{display:flex;align-items:center;gap:9px;background:#fff;border:2.5px solid #111;border-radius:12px;box-shadow:2px 2px 0 #111;padding:7px 9px;}
+.itIc{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:2.5px solid #111;background:var(--ic);display:flex;align-items:center;justify-content:center;font-size:22px;}
+.itI,.shI{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;} .itI b{font-size:14px;} .itI small{font-size:11px;color:#555;font-weight:700;} .itI em{font-style:normal;font-size:11px;color:#e33;font-weight:900;}
+.shTalk{background:#fff6c2;border:2.5px solid #111;border-radius:14px;padding:6px 10px;font-weight:800;font-size:13px;text-align:center;}
+.shIc{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.shI b{font-size:13px;} .shP{font-size:11px;font-weight:800;} .shP s{color:#999;} .shP em{font-style:normal;color:#fff;background:#ff3b3b;border-radius:6px;padding:0 5px;margin-left:3px;}
+.shN{font-size:16px;font-weight:900;color:#e33;}
+.shRow.srUR{background:linear-gradient(135deg,#fff,#ffe7f7,#e6f4ff);box-shadow:2px 2px 0 #111,0 0 0 2px #ff5cc8 inset;}
+.shRow.srSSR{background:#fff9e0;} .shRow.sold{opacity:.45;}
+.skb.itb .ski{font-size:20px;}
 .gTabs.bxTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;} .gTabs.bxTabs .btn{padding:6px 2px;font-size:13px;white-space:nowrap;}
 .gTabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%;}
 .gTabs .btn{font-size:14px;}
@@ -632,6 +644,11 @@ const IcoDraw=(()=>{
     box(){P([[10,34],[50,18],[90,34],[50,50]]);fo('#ffcf8a');P([[10,34],[50,50],[50,92],[10,76]]);fo('#e8a85a');P([[50,50],[90,34],[90,76],[50,92]]);fo('#d9934a');P([[30,26],[70,42],[70,50],[30,34]]);g.fillStyle='rgba(255,255,255,.5)';g.fill();},
     spray(){RR(28,34,40,58,8);fo('#ff9ee6');RR(36,20,24,16,4);fo('#c9d2dc');RR(42,10,12,12,3);fo('#888');RR(28,52,40,16,2);g.fillStyle='#fff';g.fill();
       [[70,14,4],[80,8,3],[82,22,3.5],[90,14,2.5]].forEach(d=>{C(d[0],d[1],d[2]);fo('#ff5c8a');});},
+    pill(){g.save();g.translate(50,50);g.rotate(-0.75);RR(-36,-16,72,32,16);fo('#fff');g.save();g.beginPath();g.rect(-40,-20,40,40);g.clip();RR(-36,-16,72,32,16);g.fillStyle='#ff5c8a';g.fill();g.restore();RR(-36,-16,72,32,16);ol();g.beginPath();g.moveTo(0,-16);g.lineTo(0,16);ol();g.fillStyle='rgba(255,255,255,.7)';g.fillRect(-26,-9,16,5);g.restore();},
+    robot(){RR(46,10,8,16,3);fo('#999');C(50,10,7);fo('#ff5c8a');RR(12,46,10,20,5);fo('#9ad7ff');RR(78,46,10,20,5);fo('#9ad7ff');RR(20,26,60,54,12);fo('#9ad7ff');RR(28,38,44,24,8);fo('#1d2a4a');C(40,50,6);fo('#7ff0ff');C(60,50,6);fo('#7ff0ff');RR(38,68,24,5,2);fo('#111');HL(32,32,7,3);},
+    panda(){C(26,26,13);fo('#222');C(74,26,13);fo('#222');C(50,54,36);fo('#fff');[[36,52,-0.6],[64,52,0.6]].forEach(([x,y,r])=>{g.save();g.translate(x,y);g.rotate(r);g.beginPath();g.ellipse(0,0,9,13,0,0,7);g.fillStyle='#222';g.fill();g.restore();});C(37,51,3.5);fo('#fff');C(63,51,3.5);fo('#fff');g.beginPath();g.ellipse(50,66,6,4.5,0,0,7);fo('#222');C(28,62,5);g.fillStyle='rgba(255,140,170,.6)';g.fill();C(72,62,5);g.fill();},
+    pin(){g.beginPath();g.moveTo(30,92);g.lineTo(30,10);g.lineWidth=10;g.strokeStyle='#111';g.lineCap='round';g.stroke();g.lineWidth=5;g.strokeStyle='#c8c8c8';g.stroke();g.beginPath();g.moveTo(33,12);g.quadraticCurveTo(58,4,86,22);g.quadraticCurveTo(62,36,33,48);g.closePath();fo('#ff3b3b');C(30,92,7);fo('#555');},
+    pack(){RR(20,28,60,62,14);fo('#ffb020');RR(30,52,40,26,7);fo('#ff9a3c');g.beginPath();g.arc(50,30,14,Math.PI,0);g.lineWidth=8;g.strokeStyle='#111';g.stroke();g.lineWidth=4;g.strokeStyle='#ffb020';g.stroke();RR(46,58,8,8,2);fo('#ffd23f');},
     disc(){C(50,50,42);const gr=g.createConicGradient?g.createConicGradient(0,50,50):null;if(gr){['#ff9ec0','#7ff0ff','#d6b6ff','#fff6b0','#b6ff7a','#ff9ec0'].forEach((c,i)=>gr.addColorStop(i/5,c));g.fillStyle=gr;g.fill();ol();}else fo('#d6b6ff');
       C(50,50,15);fo('#fff');C(50,50,6);fo('#2a2a3a');g.beginPath();g.arc(50,50,30,-2.4,-1.5);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=5;g.stroke();},
     moon(){C(50,50,40);fo('#ffd23f');g.beginPath();g.arc(50,50,40,-Math.PI/2,Math.PI/2);g.closePath();g.fillStyle='#2a2a3a';g.fill();ol();HL(36,32,8,4);},
@@ -652,7 +669,7 @@ const IcoDraw=(()=>{
   };
   return (name,ctx)=>{g=ctx;(D[name]||D.star)();};
 })();
-const EMO={'💿':'disc','🌗':'moon','🌳':'tree','🪐':'galaxy','🧴':'spray','📦':'box','🗂':'deck','🛒':'shop','🔗':'chain','📣':'mega','🏷':'sticker','☰':'menu','📬':'mail','🎁':'gift','⏩':'ff','🗑':'trash','📖':'book','🔄':'swap','🪙':'coin','🎟':'ticket','🌟':'legend','★':'star','🎨':'palette','⚔':'swords','🔒':'lock','🔓':'unlock','⚡':'bolt','✨':'sparkle','❤':'heart','📜':'scroll','🎯':'target','🧱':'brick','🛠':'tools','👑':'crown','🌈':'rainbow','🔥':'fire','🐌':'snail','⏱':'timer','💪':'muscle','🛡':'shield','🎰':'slot','🖌':'brush','🧽':'sponge','💰':'bag','⚠':'warning','🧩':'puzzle','💥':'boom','💡':'bulb','🟢':'slime','💣':'bomb','💢':'anger','🧊':'ice','🌊':'wave','👾':'monster','⏸':'pause','🏳':'flag','▶':'play','◀':'prev'};
+const EMO={'💊':'pill','🤖':'robot','🐼':'panda','🚩':'pin','🎒':'pack','💿':'disc','🌗':'moon','🌳':'tree','🪐':'galaxy','🧴':'spray','📦':'box','🗂':'deck','🛒':'shop','🔗':'chain','📣':'mega','🏷':'sticker','☰':'menu','📬':'mail','🎁':'gift','⏩':'ff','🗑':'trash','📖':'book','🔄':'swap','🪙':'coin','🎟':'ticket','🌟':'legend','★':'star','🎨':'palette','⚔':'swords','🔒':'lock','🔓':'unlock','⚡':'bolt','✨':'sparkle','❤':'heart','📜':'scroll','🎯':'target','🧱':'brick','🛠':'tools','👑':'crown','🌈':'rainbow','🔥':'fire','🐌':'snail','⏱':'timer','💪':'muscle','🛡':'shield','🎰':'slot','🖌':'brush','🧽':'sponge','💰':'bag','⚠':'warning','🧩':'puzzle','💥':'boom','💡':'bulb','🟢':'slime','💣':'bomb','💢':'anger','🧊':'ice','🌊':'wave','👾':'monster','⏸':'pause','🏳':'flag','▶':'play','◀':'prev'};
 const EMO_SRC='('+Object.keys(EMO).join('|')+')️?';
 const EMO_TEST=new RegExp(EMO_SRC,'u');
 const _icoC={},_icoU={};
@@ -778,7 +795,8 @@ const MAXST=MAX_STAGE;
 /* ===== イベントステージ（キンキラ★ステージ） =====
    Wave無限。敵HP = ENEMY_BASE.hp × (1 + hpStep×(Wave-1))^2
    コイン = 通常の coinMul 倍、さらに1Waveごとに +coinStep ずつ増える */
-const EVENT={hpStep:0.4, hpExp:0.03, disFrom:100, disMulti:150, bombFrom:10, coinMul:10, coinStep:0.1, spdStep:0.008, spdMax:0.4};
+const EVENT={hpStep:0.4, hpExp:0.03, disFrom:100, disMulti:150, bombFrom:10, coinMul:82, coinStep:0.1, coinExp:0.06, spdStep:0.008, spdMax:0.4};
+// キンキラのコイン倍率：coinMul×(1+coinStep×(w-1))×e^(coinExp×(w-1))。100Waveまでで合計 約0.48B（コイン系の強化なし）
 // キンキラのHP：(1+hpStep×(w-1))² × e^(hpExp×(w-1))。後半ほど急に硬くなる（100Wave目＝前の400Wave目の約1.2倍）
 // 後半のボスはHPが減ると属性を変える（fromStage=60 → 5-1以降。HPが下の割合を切るたびに変化）
 const BOSS_SHIFT={fromStage:60, at:[0.66,0.33], lateStage:105, lateAt:[0.75,0.5,0.25]};
@@ -801,8 +819,8 @@ function clearReward(s,first){if(isES(s)){const r=clearReward(effS(s),first),m=E
 /* ================= SAVE ================= */
 const SKEY='popGridDefense_v1';
 let S;
-function defSave(){return {acs:[],acid:1,pm30:0,pm300:0,pmV:2,coins:0,tickets:0,units:[],uid:1,form:Array(12).fill(null),cleared:0,sel:0,autoSell:-1,legend:0,lite:0,theme:'vivid',charView:'grid',decks:[null],deckCur:0,evTix:0,evBest:0,stk:[],stid:1,mail:{},skipFx:false,cTix:[0,0,0,0,0],gmBall:0,balls:[0,0,0,0,0,0,0,0,0,0],gmode:'char',qc:{},qn:{},sort:'rar',
-  st:{pulls:0,kills:0,resets:0,allocs:0,best:-1,noWall:0,noWallHard:0,perfect:0,waves:0,used2x:0,locked:0,placedMax:0,cell12:0,cell30:0,stkPut:0,ballUse:0,lb3:0,skillUse:0},skills:{neba:0,bon:0,dota:0,kachi:0,spray:0},atkLv:0};}
+function defSave(){return {items:{dopa:0,robo:0,panda:0},acs:[],acid:1,pm30:0,pm300:0,pmV:2,coins:0,tickets:0,units:[],uid:1,form:Array(12).fill(null),cleared:0,sel:0,autoSell:-1,legend:0,lite:0,theme:'vivid',charView:'grid',decks:[null],deckCur:0,evTix:0,evBest:0,stk:[],stid:1,mail:{},skipFx:false,cTix:[0,0,0,0,0],gmBall:0,balls:[0,0,0,0,0,0,0,0,0,0],gmode:'char',qc:{},qn:{},sort:'rar',
+  st:{pulls:0,kills:0,resets:0,allocs:0,best:-1,noWall:0,noWallHard:0,perfect:0,waves:0,used2x:0,locked:0,placedMax:0,cell12:0,cell30:0,stkPut:0,ballUse:0,lb3:0,skillUse:0},skills:{neba:0,bon:0,dota:0,kachi:0,spray:0,flag:0},atkLv:0};}
 function addUnit(r){const u={uid:S.uid++,r,pts:[0,0,0,0,0,0,0,0,0],lock:false};S.units.push(u);return u;}
 function load(){
   let j=null; try{j=JSON.parse(localStorage.getItem(SKEY));}catch(e){}
@@ -816,6 +834,7 @@ function load(){
     S.skills=Object.assign(defSave().skills,j.skills||{});
     if(!Array.isArray(S.cTix)||S.cTix.length!==5)S.cTix=[0,0,0,0,0];
     if(!Array.isArray(S.stk))S.stk=[];
+    S.items=Object.assign({dopa:0,robo:0,panda:0},S.items||{});
     if(!Array.isArray(S.acs))S.acs=[];if(!S.acid)S.acid=1;
     if(S.pm30==null||!S.pmV){S.pm30=Math.floor((S.st.pulls||0)/50);S.pm300=Math.floor((S.st.pulls||0)/500);S.pmV=2;}
     if(!Array.isArray(S.decks)||!S.decks.length)S.decks=[null];
@@ -1251,6 +1270,8 @@ function openGM(){
    <div class="gmT">シール（そのレア度で全種類を1枚ずつ）</div>
    <div class="gmGrid">${RAR.map((x,r)=>`<button class="btn sm" data-act="k${r}">${rbHTML(r)} シール</button>`).join('')}</div>
    <div class="gmRow"><input id="gmE" class="gmIn" type="number" inputmode="numeric" value="1"><button class="btn sm y" data-act="addE">キンキラ挑戦チケット追加</button></div>
+   <div class="gmT">アイテム（💊${S.items.dopa} 🤖${S.items.robo} 🐼${S.items.panda}）</div>
+   <div class="gmGrid"><button class="btn sm" data-act="it_dopa">💊 +5</button><button class="btn sm" data-act="it_robo">🤖 +5</button><button class="btn sm" data-act="it_panda">🐼 +5</button><button class="btn sm y" data-act="it_shop">💰 商人をよぶ</button></div>
    <div class="gmT">アクションコード（いま ${S.acs.length}枚）</div>
    <div class="gmGrid">${ACTS.map(t=>`<button class="btn sm" data-act="ac_${t.id}">💿 ${t.n}</button>`).join('')}<button class="btn sm g" data-act="acAll">全種類×3</button></div>
    <div class="gmT">ギャラクシー（いま ${(S.tree||[]).length}/${TREE.N.length-1}）</div>
@@ -1272,6 +1293,7 @@ function openGM(){
       trReset:()=>{S.tree=[];S.treeSpent=0;_TT=null;done('ギャラクシーをリセット');}};
     const trN=k=>{const have=new Set(S.tree||[]);const add=TREE.N.filter(n=>!n.root&&!have.has(n.id)).sort((a,b)=>a.d-b.d||a.id-b.id).slice(0,Math.max(0,k-have.size));
       S.tree=[...have,...add.map(n=>n.id)];_TT=null;S.st.treeN=S.tree.length;done(`ギャラクシー ${S.tree.length}個 解放`);};
+    ITEMS.forEach(it=>a['it_'+it.id]=()=>{S.items[it.id]+=5;done(`${it.n} +5`);});a.it_shop=()=>{if(B.mode!=='run'){toast('バトル中に使ってください');return;}closeModal();setTimeout(openShop,100);};
     ACTS.forEach(t=>a['ac_'+t.id]=()=>{addAc(t.id);done(`アクションコード「${t.n}」+1`);});
     a.tr100=()=>trN(100);a.tr500=()=>trN(500);a.trAll=()=>trN(TREE.N.length);
     RAR.forEach((x,r)=>a['k'+r]=()=>{STKS.forEach(t=>addStk(t.id,r));done(`${x.n}シール 全${STKS.length}種 +1`);});
@@ -1863,6 +1885,9 @@ const MAILS=[
 【金色の敵】
 10Waveごとに、10%の確率で金色の小さな敵が出てきます。とても速くてタフで、攻撃をかわすことも。下までたどり着くと横に逃げてしまいますが、倒すとレジェンドチケットが必ずもらえます！
 
+【アイテム・旅の商人】
+バトル中は「🎒アイテム」から、ドーパミン剤（5Waveの間8倍速）・高性能ロボ（スキルを自動で使う／2個でカードも自動）・パンダのお守り（そのWaveの妨害-23%）が使えます。7〜9Waveごとに旅の商人が来て、いろいろな品物を売ってくれます（値段は商人の気分しだい）。
+
 【ガチャメーター】
 ガチャを引くたびにメーターがたまり、50回ごとにキンキラ挑戦チケット、500回ごとにアクションコードがもらえます。
 
@@ -1891,12 +1916,36 @@ const MAILS=[
 ささやかですが、ギャラクシー登場を記念してプレゼントをお送りします。ぜひ受け取って、これからの冒険に役立ててください。
 
 これからも GD をよろしくお願いします！`,gift:{ev:2,l:1}},
+ {id:'items_new',from:'GD運営チーム',title:'【新機能】アイテム・旅の商人・新スキル「フラグ」登場！',
+  body:`いつもGDを遊んでいただき、ありがとうございます！
+本日のアップデートで、バトルをもっと楽しくする新要素が追加されました！
+
+■ 新スキル「フラグ」
+タップした近くの敵にフラグを立てると、味方みんながその敵を集中攻撃！ さらにフラグの敵は防御がダウンします。
+レベルを上げるとクールタイムが短くなり、防御ダウンは最大30%。Lv10で2本、Lv20で3本まで同時に立てられます。
+スキルタブから解放できます。
+
+■ アイテム
+バトル中、スキルの横の「🎒アイテム」から使えます。効果はそのステージの間だけです。
+・💊 ドーパミン剤：5Waveの間、8倍速！
+・🤖 高性能ロボ：ステージクリアまで、スキルをいい感じのタイミングで自動で使ってくれます。壁が壊れたら壁修理も自動！ もう一度使う（2個）と、パワーアップカードも自動で選んでくれます。
+・🐼 パンダのお守り：そのWaveの間、すべての敵の妨害を23%軽くします。
+
+■ 旅の商人
+バトル中、7〜9Waveごとに旅の商人がやってきます！
+ガチャチケット・シール・ペイントボール・アクションコード・レジェンドチケット、そしてとってもレアなアイテムまで、いろいろな品物を売ってくれます。
+ただし値段は商人の気分しだい…。お買い得なこともあれば、ちょっぴりお高いことも!? よーく見て買ってくださいね。
+
+アイテムは商人から買えるほか、このようなプレゼントでもお届けします。
+さっそく、新アイテムを2個ずつお送りします。ぜひ試してみてください！
+
+これからも GD をよろしくお願いします！`,gift:{items:{dopa:2,robo:2,panda:2}}},
 ];
 function visMails(){return MAILS.filter(m=>!m.cond||m.cond());}
 function syncMail(){S.mail=S.mail||{};MAILS.forEach(m=>{if(!S.mail[m.id])S.mail[m.id]={read:0,claimed:0};});}
 function mailUnread(){return visMails().filter(m=>{const st=S.mail[m.id];return st&&(!st.read||(m.gift&&!st.claimed));}).length;}
 function updateMenuBadge(){const n=mailUnread(),b=$('#menuBadge');b.textContent=n;b.style.display=n?'flex':'none';}
-function giftPills(g){return [g.c?`<div class="pill">🪙 ${g.c.toLocaleString()}</div>`:'',g.t?`<div class="pill">🎟 ${g.t}</div>`:'',g.l?`<div class="pill lgp">🌟 ${g.l}</div>`:'',g.ev?`<div class="pill evp">🎟 キンキラ挑戦チケット ×${g.ev}</div>`:''].join('');}
+function giftPills(g){return [...(g.items?ITEMS.filter(it=>g.items[it.id]).map(it=>`<div class="pill">${it.ic} ${it.n} ×${g.items[it.id]}</div>`):[]),g.c?`<div class="pill">🪙 ${g.c.toLocaleString()}</div>`:'',g.t?`<div class="pill">🎟 ${g.t}</div>`:'',g.l?`<div class="pill lgp">🌟 ${g.l}</div>`:'',g.ev?`<div class="pill evp">🎟 キンキラ挑戦チケット ×${g.ev}</div>`:''].join('');}
 function openMenu(){
   const n=mailUnread();
   openModal(`<div class="menuWrap"><div class="menuT">MENU</div>
@@ -1959,8 +2008,8 @@ function openMail(id){
    ${m.gift?`<div class="giftBox"><div class="giftT">🎁 プレゼント</div><div class="rwbox">${giftPills(m.gift)}</div>
      <button class="btn ${st.claimed?'':'p'}" data-act="claim" ${st.claimed?'disabled':''}>${st.claimed?'受け取り済み':'受け取る！'}</button></div>`:''}
    <div class="mbtns"><button class="btn" data-act="back">◀ 受信箱</button><button class="btn" data-act="close">閉じる</button></div>`,
-   {back:()=>openInbox(),claim:()=>{if(st.claimed)return;st.claimed=1;const g=m.gift;if(g.c)S.coins+=g.c;if(g.t)S.tickets+=g.t;if(g.l)S.legend=(S.legend||0)+g.l;if(g.ev)S.evTix=(S.evTix||0)+g.ev;save();updateMenuBadge();
-      toast('🎁 受け取りました！ '+[g.c?`🪙${g.c}`:'',g.t?`🎟${g.t}`:'',g.l?`🌟${g.l}`:'',g.ev?`キンキラ挑戦チケット×${g.ev}`:''].join(' '),'q');openMail(id);if(curTab==='gacha')renderGacha();}});
+   {back:()=>openInbox(),claim:()=>{if(st.claimed)return;st.claimed=1;const g=m.gift;if(g.c)S.coins+=g.c;if(g.t)S.tickets+=g.t;if(g.l)S.legend=(S.legend||0)+g.l;if(g.ev)S.evTix=(S.evTix||0)+g.ev;if(g.items)for(const k in g.items)S.items[k]=(S.items[k]||0)+g.items[k];save();updateMenuBadge();
+      toast('🎁 受け取りました！ '+[g.c?`🪙${g.c}`:'',g.t?`🎟${g.t}`:'',g.l?`🌟${g.l}`:'',g.ev?`キンキラ挑戦チケット×${g.ev}`:'',g.items?'アイテム':''].join(' '),'q');openMail(id);if(curTab==='gacha')renderGacha();}});
 }
 $('#menuBtn').addEventListener('click',()=>openMenu());
 
@@ -2109,7 +2158,7 @@ function genEventWave(w){
   B.info.el=el;
   return q;
 }
-function evCoinMul(){return EVENT.coinMul*(1+EVENT.coinStep*(B.wave-1))*(B.rule&&B.rule.id==='coin'?10:1);}
+function evCoinMul(){return EVENT.coinMul*(1+EVENT.coinStep*(B.wave-1))*Math.exp(EVENT.coinExp*(B.wave-1))*(B.rule&&B.rule.id==='coin'?10:1);}
 // イベントの特殊ルール（ルーレットで1つ決まる。全キャラに反映）
 const EVMAX=60;   // イベントのMAXルールは「60回塗った」扱い（通常は30までの上限突破）
 const EV_RULES=[
@@ -2119,7 +2168,7 @@ const EV_RULES=[
  {id:'eff', w:'妨害\nMAX', n:'妨害MAX',     col:'#d6b6ff',d:'全キャラの足止めが「効」を60回塗ったのと同じに（上限突破！）',f:s=>{s.eff=Math.max(s.eff,Math.min(0.95,EVMAX*0.03));s.fxLv=Math.max(s.fxLv,EVMAX);}},
  ...EL.map((e,i)=>({id:'el'+i,w:`${e.s}特効\nMAX`,n:`${e.n}特効MAX`,col:e.c,wt:0.7,d:`全キャラの${e.n}特効が60回塗ったのと同じに（上限突破！）`,f:s=>{s.el[i]=Math.max(s.el[i],Math.round(EVMAX*9*atkMul()*(1+B.buff.elem/100)));}})),
  {id:'wall',w:'壁\n×1000',n:'壁の強度1000倍',col:'#ff9a5e',d:'壊せる壁の耐久が1000倍！（いつかは壊れる）',f:()=>{},start:()=>B.segs.forEach(sg=>{sg.max*=1000;sg.hp=sg.max;})},
- {id:'coin',w:'コイン\n1000%',n:'コイン1000%',col:'#ffd700',wt:0.25,d:'もらえるコインが10倍！！（超レア）',f:()=>{}},
+ {id:'coin',w:'コイン\n1000%',n:'コイン1000%',col:'#ffd700',wt:0.2,d:'もらえるコインが10倍！！（超レア）',f:()=>{}},
  {id:'chain',w:'連鎖\n+10',n:'連鎖+10',    col:'#7ff0ff',d:'全キャラの攻撃が10回まで次の敵へ連鎖する',f:s=>{s.chain=(s.chain||0)+10;s.chainF=Math.max(s.chainF||0,0.7);}},
 ];
 // どのステージでもクリアすると確率でキンキラ挑戦チケット（初クリアは確率アップ）
@@ -2241,11 +2290,11 @@ const DIS={from:435,
   maxStack:3};   // 同じ属性の妨害ボスが複数いると少しずつ重なる（最大3体分）
 // 同じ属性の妨害ボスが何体分効いているか（1〜3）
 function disCnt(el){let n=0;for(const o of B.enemies)if(o.dis&&!o.dead&&o.el===el&&o.y>-0.6)n++;return Math.min(DIS.maxStack,n);}
-function disMiss(c,res){const g=B&&B.grd?B.grd.light:0;return Math.min(1,res?DIS.resist.light+0.1*(c-1):DIS.light.miss)*(1-g);}   // ベールやぶりでつらぬける     // 光：50→60→70%（軽減30→37→44%）
-function disDark(c,res){const g=B&&B.grd?B.grd.dark:0,red=Math.min(0.95,(res?DIS.dark.resRed:DIS.dark.red)+0.05*(c-1))*(1-g);return 1-red;}   // 体数で+5%ずつ、やみよけで軽減  // 闇：50→43→36%（軽減75→68→61%）       // 特効キャラは軽減：凍結時間×0.5／無効率30%／半減→75%
+function disMiss(c,res){const g=B&&B.grd?B.grd.light:0;return Math.min(1,res?DIS.resist.light+0.1*(c-1):DIS.light.miss)*(1-g)*pandaF();}   // ベールやぶりでつらぬける     // 光：50→60→70%（軽減30→37→44%）
+function disDark(c,res){const g=B&&B.grd?B.grd.dark:0,red=Math.min(0.95,(res?DIS.dark.resRed:DIS.dark.red)+0.05*(c-1))*(1-g)*pandaF();return 1-red;}   // 体数で+5%ずつ、やみよけで軽減  // 闇：50→43→36%（軽減75→68→61%）       // 特効キャラは軽減：凍結時間×0.5／無効率30%／半減→75%
 const DIS_NAME=['こおりの妨害','いやしの妨害','ほのおの妨害','ひかりの妨害','やみの妨害'];
 function hasSup(u,el){const s=statsOf(u);return s.el[el]>0;}
-function fireDef(e){return DIS.fire.def+0.1*((e.fbN||1)-1);}   // 炎：防御30→40→50%
+function fireDef(e){return (DIS.fire.def+0.1*((e.fbN||1)-1))*pandaF();}   // 炎：防御30→40→50%
 function disTick(e,dt){
   const live=B.enemies.filter(o=>!o.dead&&o.y>-0.6);
   // 同じ属性の妨害は先頭の1体がまとめて発動し、体数ぶん少しずつ強くなる（最大3体分）。草は3体まで重ねて回復
@@ -2258,11 +2307,11 @@ function disTick(e,dt){
       const gi=B.grd?B.grd.ice:new Set(),ks=[];for(let k=0;k<12;k++)if(S.form[k]!=null&&!(B.def[k]&&B.def[k].frz>0)&&!gi.has(slotPos(k).r))ks.push(k);   // こおりガードの壁はこおらない
       const n=Math.min(ks.length,DIS.water.n[0]+(Math.random()*(DIS.water.n[1]-DIS.water.n[0]+1)|0)+(c-1));
       for(let i=0;i<n;i++){const k=ks.splice(Math.random()*ks.length|0,1)[0],u=UN(S.form[k]),d=B.def[k]||(B.def[k]={cd:0.3,anim:0,ang:0}),p=slotPos(k);
-        const t=(rnd(DIS.water.dur[0],DIS.water.dur[1])+0.5*(c-1))*(hasSup(u,0)?DIS.resist.water:1);d.frz=t;d.frzM=t;
+        const t=(rnd(DIS.water.dur[0],DIS.water.dur[1])+0.5*(c-1))*(hasSup(u,0)?DIS.resist.water:1)*pandaF();d.frz=t;d.frzM=t;
         fx({k:'ring',x:p.c+0.5,y:p.r+0.5,life:0.6,col:'#7fd8ff',r0:1.2,r1:0.2,w:6});fx({k:'num',x:p.c+0.5,y:p.r,life:1,text:hasSup(u,0)?'カチ…(軽減)':'カチーン!',col:'#7fd8ff',size:0.3,keep:1});}
       if(n)pow(e.x,e.y-0.8,'ヒュオォ!!','#7fd8ff',1.3);}}
   else if(e.el===1){e.hT=(e.hT||0)+dt;if(e.hT>=1){e.hT-=1;
-      live.forEach(o=>{if(o!==e&&o.t==='boss')return;const r=o===e?DIS.grass.bossRate:DIS.grass.rate;if(o.hp<o.max){const h=Math.round(o.max*r);o.hp=Math.min(o.max,o.hp+h);o.healF=0.6;
+      live.forEach(o=>{if(o!==e&&o.t==='boss')return;const r=o===e?DIS.grass.bossRate:DIS.grass.rate;if(o.hp<o.max){const h=Math.round(o.max*r*pandaF());o.hp=Math.min(o.max,o.hp+h);o.healF=0.6;
         if(Math.random()<0.5)fx({k:'num',x:o.x+rnd(-.2,.2),y:o.y-o.rad,life:0.6,text:'+'+h,col:'#5fd35f',size:0.24});}});}}
   else if(e.el===3){e.dT-=dt;if(e.dT<=0){e.dT=DIS.light.cd;
       live.forEach(o=>{if(o===e||o.t!=='boss'||o.dis&&o.el===3){o.veil=DIS.light.dur;o.veilN=c;}});
@@ -2287,6 +2336,9 @@ function waveCleared(){
   if(B.wave>=B.info.waves){win();return;}
   B.inWave=false; B.betweenT=2.0; save();
   if(B.wave%5===0)setTimeout(()=>{if(B.mode==='run')openDraft();},350);
+  if(B.shopW==null)B.shopW=SHOP.every[0]+(Math.random()*(SHOP.every[1]-SHOP.every[0]+1)|0);
+  if(B.wave>=B.shopW){B.shopW=B.wave+SHOP.every[0]+(Math.random()*(SHOP.every[1]-SHOP.every[0]+1)|0);setTimeout(tryShop,B.wave%5===0?900:450);}
+  if(dopaOn()||B.dopaTo===B.wave)renderBattleUI();
 }
 function spawn(sp){
   const c=Math.random()*COLS|0,T=ET[sp.t];
@@ -2316,11 +2368,11 @@ function update(dt){
   for(const e of B.enemies){
     if(e.dead)continue;
     if(e.hitF>0)e.hitF-=dt; if(e.swing>0)e.swing-=dt*3;
-    if(e.fbT>0)e.fbT-=dt; if(e.veil>0)e.veil-=dt; if(e.healF>0)e.healF-=dt;
+    if(e.pinT>0)e.pinT-=dt; if(e.fbT>0)e.fbT-=dt; if(e.veil>0)e.veil-=dt; if(e.healF>0)e.healF-=dt;
     if(e.dis&&e.y>-0.6)disTick(e,dt);
     if(e.t==='gold'&&e.stun>0)e.stun-=dt;   // 金色はスタンが倍の速さで解ける
     if(e.stun>0){e.stun-=dt;continue;}
-    let sp=e.sp*(e.t==='gold'?1-(1-zoneSlow(e))*GOLD.slowRes:zoneSlow(e))*(1-Math.min(60,B.buff.slow)/100)*(1-TT().eSpd/100); if(e.slow>0){e.slow-=dt;sp*=e.t==='gold'?0.72:0.45;} if(e.fbT>0)sp*=DIS.fire.spd+0.1*((e.fbN||1)-1);
+    let sp=e.sp*(e.t==='gold'?1-(1-zoneSlow(e))*GOLD.slowRes:zoneSlow(e))*(1-Math.min(60,B.buff.slow)/100)*(1-TT().eSpd/100); if(e.slow>0){e.slow-=dt;sp*=e.t==='gold'?0.72:0.45;} if(e.fbT>0)sp*=1+(DIS.fire.spd-1+0.1*((e.fbN||1)-1))*pandaF();
     if(e.atkSeg&&e.t==='bomb'){const sg=e.atkSeg;e.atkSeg=null;e.dead=true;   // 壁にぶつかったらドカーン
       if(sg.hp>0){damageSeg(sg,bombDmg());}
       fx({k:'ring',x:e.x,y:e.y+0.3,life:0.6,col:'#ff6a2a',r0:0.2,r1:1.6,w:9});fx({k:'ring',x:e.x,y:e.y+0.3,life:0.4,col:'#ffd23f',r0:0.1,r1:1.1,w:6});
@@ -2328,7 +2380,7 @@ function update(dt){
       pow(e.x,e.y,'ドカーン!!','#ff6a2a',1.4);B.shake=Math.max(B.shake,10);continue;}
     if(e.atkSeg){const sg=e.atkSeg;
       if(sg.hp<=0){e.atkSeg=null;decide(e);}
-      else{e.atkT-=dt;if(e.atkT<=0){e.atkT=1.0;e.swing=1;damageSeg(sg,e.brk*Math.pow(B.info.segHp/ENEMY_BASE.segHp,DIFF.wallDmgCurve)*(e.fbT>0?DIS.fire.brk+0.5*((e.fbN||1)-1):1));}}
+      else{e.atkT-=dt;if(e.atkT<=0){e.atkT=1.0;e.swing=1;damageSeg(sg,e.brk*Math.pow(B.info.segHp/ENEMY_BASE.segHp,DIFF.wallDmgCurve)*(e.fbT>0?1+(DIS.fire.brk-1+0.5*((e.fbN||1)-1))*pandaF():1));}}
       continue;}
     const dx=e.tx-e.x,dy=e.ty-e.y,d=Math.hypot(dx,dy),st=sp*dt;
     if(d<=st){e.x=e.tx;e.y=e.ty;
@@ -2339,6 +2391,7 @@ function update(dt){
   if(B.mode!=='run')return;
   B.enemies=B.enemies.filter(e=>!e.dead);
   B.darkN=disCnt(4);B.darkOn=B.darkN>0;B.grd=calcGuard();
+  if(B.robo)roboTick(dt);
   // defenders
   for(let k=0;k<12;k++){
     const uid=S.form[k];if(uid==null)continue;const u=UN(uid);if(!u)continue;
@@ -2351,7 +2404,7 @@ function update(dt){
      if(ch){st.atk=Math.round(st.atk*(1+ch/100));st.el=st.el.map(x=>Math.round(x*(1+ch/100)));}}
     let tg=null,bs=1e9;
     for(const e of B.enemies){if(e.y<-0.1)continue;const dd=Math.hypot(e.x-px,e.y-py);if(dd>st.rng+e.rad)continue;
-      const sc=e.fd*10-e.y*0.1;if(sc<bs){bs=sc;tg=e;}}
+      const sc=e.fd*10-e.y*0.1-(e.pinT>0?1e6:0);if(sc<bs){bs=sc;tg=e;}}   // フラグの敵を最優先
     if(!tg){d.cd=0.08;continue;}
     d.cd=st.itv;d.anim=1;d.ang=Math.atan2(tg.y-py,tg.x-px);
     const dc=domCell(u);
@@ -2369,7 +2422,7 @@ function update(dt){
 }
 function hit(e,p){
   const s=p.st,sup=e.el>=0&&s.el[e.el]>0,crit=s.crit>0&&Math.random()<s.crit;
-  const dmg=Math.max(1,Math.round((s.atk+(e.el>=0?s.el[e.el]:0))*(p.mul||1)*(crit?2:1)*(e.t==='boss'?1+(s.boss||0):1)*(e.fbT>0?1-fireDef(e):1)));
+  const dmg=Math.max(1,Math.round((s.atk+(e.el>=0?s.el[e.el]:0))*(p.mul||1)*(crit?2:1)*(e.t==='boss'?1+(s.boss||0):1)*(e.fbT>0?1-fireDef(e):1)*(e.pinT>0?1+e.pinDef:1)));
   if(crit)fx({k:'num',x:e.x,y:e.y-e.rad-0.35,life:0.6,text:'会心!',col:'#ffd23f',size:0.3});
   if(p.ch>0){const hs=p.hit||new Set();hs.add(e);let nx=null,nd=2.4;
     for(const o of B.enemies){if(o===e||o.dead||hs.has(o)||o.y<-0.1)continue;const dd=Math.hypot(o.x-e.x,o.y-e.y);if(dd<nd){nd=dd;nx=o;}}
@@ -2428,7 +2481,7 @@ function bossDrop(e){
   if(got.length){B.drops=(B.drops||[]).concat(got);toast('🎁 ボスのドロップ！ '+got.join('・'),'q');}
 }
 function dealDmg(e,dmg,col){
-  if(e.dead)return;if(veilMiss(e,null))return;if(e.fbT>0)dmg=Math.max(1,Math.round(dmg*(1-fireDef(e))));e.hp-=dmg;e.hitF=0.1;bossShift(e);
+  if(e.dead)return;if(veilMiss(e,null))return;if(e.fbT>0)dmg=Math.max(1,Math.round(dmg*(1-fireDef(e))));if(e.pinT>0)dmg=Math.round(dmg*(1+e.pinDef));e.hp-=dmg;e.hitF=0.1;bossShift(e);
   fx({k:'num',e,x:e.x+rnd(-.15,.15),y:e.y-e.rad,life:0.7,text:dmg,col:col||'#fff',size:0.36});
   if(e.hp<=0)killEnemy(e);
 }
@@ -2501,7 +2554,7 @@ function lose(){
   if(B.ev){B.mode='over';const best=B.wave>(S.evBest||0);if(best)S.evBest=B.wave;save();banner('FINISH!',2.5);
     setTimeout(()=>openModal(`<div class="big-title">EVENT FINISH!</div><h3>キンキラ★ステージ Wave ${B.wave} 到達${best?'（自己ベスト！）':''}</h3>
       <div class="rwbox"><div class="pill">🪙 +${B.earned.toLocaleString()}</div></div>
-      <div style="text-align:center;font-weight:700;font-size:13px">撃破 ${B.kills}体 ／ 自己ベスト Wave ${S.evBest}<br>最後のコイン倍率 ×${evCoinMul().toFixed(1)}</div>
+      <div style="text-align:center;font-weight:700;font-size:13px">撃破 ${B.kills}体 ／ 自己ベスト Wave ${S.evBest}<br>最後のコイン倍率 ×${fmtC(Math.round(evCoinMul()))}</div>
       <div class="mbtns"><button class="btn y" data-act="close">OK</button></div>`,{close:()=>{closeModal();toIdle();},_bgf:()=>{closeModal();toIdle();}}),1300);
     renderBattleUI();return;}
   B.mode='over';save();banner('GAME OVER',2.5);
@@ -2574,6 +2627,7 @@ function openDraft(reroll){
    <button class="btn sm drr" id="dReroll" ${B.rerolled||S.coins<100?'disabled':''}>🔄 入れ替え（1回だけ） 🪙100</button>
    <div class="dhint">${buffShort()?`いまの効果：${buffShort()}`:'効果はこのステージの間ずっと続く！'}</div>`;
   el.className='on';
+  if(B.roboCard)setTimeout(roboCardPick,S.skipFx?400:1900);
   if(S.skipFx){el.classList.add('ready');return;}
   const cards=[...el.querySelectorAll('.dcard')],W=el.clientWidth;
   const words=['ドカッ!','ボフッ!','ガシャーン!'];
@@ -2588,6 +2642,8 @@ function openDraft(reroll){
   });
   setTimeout(()=>{el.classList.add('ready');},120+2*420+430+380);
 }
+function roboCardPick(){if(!B.roboCard)return;const el=$('#draft');if(!el.classList.contains('on'))return;let bi=0;B.cards.forEach((p,i)=>{const b=B.cards[bi];if(p.t>b.t||(p.t===b.t&&p.c.id==='atk'))bi=i;});
+  el.classList.add('ready');const c=el.querySelectorAll('.dcard')[bi];if(c)c.click();}
 function impact(el,cards,i,word){
   const cd=cards[i];
   cd.animate([{transform:'scale(.84,1.08)',transformOrigin:'left center'},{transform:'scale(1.05,.97)',transformOrigin:'left center'},{transform:'none',transformOrigin:'left center'}],{duration:280,easing:'ease-out'});
@@ -2627,6 +2683,78 @@ function applyCard(p){
   pow(COLS/2,ROWS/2-0.5,'パワーアップ!!','#ffd23f',1.5);B.shake=6;
 }
 
+/* ===== アイテム（試合中にセットして、そのステージだけ使える） ===== */
+const ITEMS=[
+ {id:'dopa', n:'ドーパミン剤',ic:'💊',col:'#ff5c8a',price:1e6,d:'5Waveの間、8倍速になる'},
+ {id:'robo', n:'高性能ロボ',  ic:'🤖',col:'#3fc5ff',price:1e7,d:'このステージの間、スキルをいい感じのタイミングで自動で使う。壁が壊れたら壁修理も自動。もう一度使うと（2個）パワーアップカードも自動で選ぶ'},
+ {id:'panda',n:'パンダのお守り',ic:'🐼',col:'#9be29b',price:1e6,d:'そのWaveの間、すべての敵の妨害を23%軽くする'},
+];
+const ITD={};ITEMS.forEach(x=>ITD[x.id]=x);
+const ITEM_FX={dopaSpd:8,dopaW:5,panda:0.23};
+function pandaF(){return B&&B.pandaW!=null&&B.pandaW===B.wave?1-ITEM_FX.panda:1;}
+function dopaOn(){return B&&B.mode==='run'&&B.dopaTo!=null&&B.wave<=B.dopaTo;}
+function spdNow(){return dopaOn()?ITEM_FX.dopaSpd:B.speed;}
+function itemNext(){return B.inWave?B.wave:B.wave+1;}
+function openItems(){
+  if(B.mode!=='run'){toast('アイテムはバトル中に使えます');return;}
+  const acts={close:()=>closeModal()};
+  const st=id=>id==='dopa'?(dopaOn()?`使用中（Wave ${B.dopaTo}まで）`:''):id==='panda'?(B.pandaW!=null&&B.pandaW>=B.wave?`Wave ${B.pandaW} に効く`:''):id==='robo'?(B.roboCard?'スキル＋カード 自動中':B.robo?'スキル 自動中':''):'';
+  const rows=ITEMS.map(it=>{const n=S.items[it.id]||0,s=st(it.id);let btn='';
+    if(it.id==='robo'&&B.robo&&!B.roboCard)btn=`<button class="btn sm p" data-act="u_robo2" ${n<2?'disabled':''}>カードも自動<br><small>2個つかう</small></button>`;
+    else if(it.id==='robo'&&B.roboCard)btn='';
+    else btn=`<button class="btn sm p" data-act="u_${it.id}" ${n<1||(it.id==='dopa'&&dopaOn())||(it.id==='panda'&&B.pandaW===itemNext())||(it.id==='robo'&&B.robo)?'disabled':''}>使う</button>`;
+    return `<div class="itRow"><span class="itIc" style="--ic:${it.col}">${it.ic}</span><div class="itI"><b>${it.n} <small>×${n}</small></b><small>${it.d}</small>${s?`<em>${s}</em>`:''}</div>${btn}</div>`;}).join('');
+  acts.u_dopa=()=>{if(S.items.dopa<1||dopaOn())return;S.items.dopa--;B.dopaTo=itemNext()+ITEM_FX.dopaW-1;save();closeModal();banner('💊 ドーパミン全開!! ×8',1.8);renderBattleUI();};
+  acts.u_panda=()=>{if(S.items.panda<1)return;S.items.panda--;B.pandaW=itemNext();save();closeModal();banner('🐼 パンダのお守り!',1.6);toast(`🐼 Wave ${B.pandaW} の間、妨害が23%軽くなる`,'q');};
+  acts.u_robo=()=>{if(S.items.robo<1||B.robo)return;S.items.robo--;B.robo=1;save();closeModal();banner('🤖 ロボ起動!! AUTO',1.8);};
+  acts.u_robo2=()=>{if(S.items.robo<2||!B.robo||B.roboCard)return;S.items.robo-=2;B.roboCard=1;save();closeModal();banner('🤖 カードも自動!!',1.6);};
+  openModal(`<h3>🎒 アイテム</h3><div class="mut" style="text-align:center;font-size:12px">このステージの間だけ使えます。商人から買ったり、受信箱でもらえます</div>
+   <div class="itList">${rows}</div><div class="mbtns"><button class="btn" data-act="close">閉じる</button></div>`,acts);
+}
+// 高性能ロボ：スキルをいい感じに自動で使う
+function roboTick(dt){
+  B.roboT=(B.roboT||0)-dt;if(B.roboT>0)return;B.roboT=0.45;
+  if(B.segs.some(sg=>sg.hp<=0)&&canRepair()){wallRepair();return;}
+  const live=B.enemies.filter(e=>!e.dead&&e.y>0.2&&e.y<ROWS);if(!live.length)return;
+  const ready=id=>S.skills[id]>0&&!(B.skCd[id]>0);
+  const bestPt=r=>{let best=null,bn=0;for(const c of live){let n=0;for(const e of live)if(Math.hypot(e.x-c.x,e.y-c.y)<=r)n+=e.t==='boss'?3:1;n+=c.y/ROWS;if(n>bn){bn=n;best=c;}}return [best,bn];};
+  const deep=live.some(e=>e.y>ROWS*0.7);
+  if(ready('flag')){const t=live.filter(e=>e.t==='boss'||e.t==='gold').sort((a,b)=>b.hp-a.hp)[0]||(deep?live.slice().sort((a,b)=>b.y-a.y)[0]:null);if(t){castSkill('flag',t.x,t.y);return;}}
+  if(ready('bon')){const [p,n]=bestPt(SK.bon.val(S.skills.bon).r);if(p&&(n>=4||deep)){castSkill('bon',p.x,p.y);return;}}
+  if(ready('dota')){const cnt=Array(ROWS).fill(0);live.forEach(e=>cnt[clamp(Math.floor(e.y),0,ROWS-1)]+=e.t==='boss'?3:1);const m=Math.max(...cnt),r=cnt.indexOf(m);if(m>=4||(deep&&m>=2)){castSkill('dota',0,r+0.5);return;}}
+  if(ready('neba')){const [p,n]=bestPt(SK.neba.val(S.skills.neba).r);if(p&&p.y>ROWS*0.4&&n>=3){castSkill('neba',p.x,p.y);return;}}
+  if(ready('kachi')&&B.segs.some(sg=>sg.hp>0&&sg.hp<sg.max*0.6)&&live.some(e=>e.atkSeg)){castSkill('kachi',0,0);return;}
+  if(ready('spray')){const sc=[0,0,0,0,0];S.form.forEach(id=>{if(id==null)return;statsOf(UN(id)).el.forEach((v,i)=>sc[i]+=v);});const b=sc.indexOf(Math.max(...sc));
+    if(sc[b]>0&&live.filter(e=>!e.dis&&!e.imm&&e.el!==b).length>=5){castSkill('spray',b,0);return;}}
+}
+/* ===== 旅の商人（7〜9Waveごと） ===== */
+const SHOP={every:[7,9],slots:4,factors:[0.55,0.65,0.75,0.85,1,1.15,1.3,1.5,1.8],
+  base:{tix:150,stk:400,ball:400,cd:1e4,legend:1e5}};
+function nicePrice(v){const m=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-1));return Math.max(10,Math.round(v/m)*m);}
+function shopOffer(){
+  const x=Math.random()*100,f=SHOP.factors[Math.random()*SHOP.factors.length|0];let o;
+  if(x<9){const it=ITEMS[Math.random()*3|0];o={k:'item',id:it.id,n:it.n,ic:it.ic,rare:'UR',base:it.price};}          // 各3%（UR相当）
+  else if(x<14)o={k:'legend',n:'レジェンドチケット',ic:'🌟',rare:'SSR',base:SHOP.base.legend};
+  else if(x<21){const t=ACTS[Math.random()*ACTS.length|0];o={k:'cd',type:t.id,n:`CD「${t.n}」`,ic:'💿',rare:'SR',base:SHOP.base.cd};}
+  else if(x<44){const r=Math.min(4,rollR(Math.random)),t=STKS[Math.random()*STKS.length|0];o={k:'stk',type:t.id,r,n:`${RAR[r].n}シール「${t.n}」`,ic:t.ic,rare:'R',base:SHOP.base.stk*Math.pow(2.2,r)};}
+  else if(x<66){const r=Math.min(4,rollR(Math.random));o={k:'ball',r,n:`${RAR[r].n}ペイントボール`,ic:'🎨',rare:'R',base:SHOP.base.ball*Math.pow(2.2,r)};}
+  else{const q=[1,1,3,5,10][Math.random()*5|0];o={k:'tix',q,n:`ガチャチケット ×${q}`,ic:'🎟',rare:'N',base:SHOP.base.tix*q};}
+  o.price=nicePrice(o.base*f);o.fake=nicePrice(Math.max(o.price,o.base)*(1.3+Math.random()*0.6));if(o.fake<=o.price)o.fake=nicePrice(o.price*1.4);
+  o.off=Math.round((1-o.price/o.fake)*100);return o;}
+function tryShop(){if(!B||B.mode!=='run')return;if(B.draft||modalOpen){setTimeout(tryShop,300);return;}openShop();}
+function openShop(list){
+  const L=list||Array.from({length:SHOP.slots},shopOffer);const acts={close:()=>{closeModal();toast('💰「まいど〜！ またね〜！」');}};
+  const rows=L.map((o,i)=>{acts['b'+i]=()=>{if(o.sold||S.coins<o.price)return;S.coins-=o.price;o.sold=1;S.st.shopBuy=(S.st.shopBuy||0)+1;
+      if(o.k==='item')S.items[o.id]=(S.items[o.id]||0)+1;else if(o.k==='legend')S.legend=(S.legend||0)+1;else if(o.k==='cd')addAc(o.type);
+      else if(o.k==='stk')addStk(o.type,o.r);else if(o.k==='ball')S.balls[o.r]++;else if(o.k==='tix')S.tickets+=o.q;
+      save();updateHeader();toast(`💰 ${o.n} を買った！`,'q');openShop(L);};
+    return `<div class="shRow ${o.sold?'sold':''} sr${o.rare}"><span class="shIc">${o.k==='ball'?ballHTML(o.r,'big'):o.k==='stk'?stkHTML({type:o.type,r:o.r},'big'):o.ic}</span>
+      <div class="shI"><b>${o.n}</b><span class="shP"><s>🪙${fmtC(o.fake)}</s> <em>${o.off}%OFF!</em></span><span class="shN">🪙${fmtC(o.price)}</span></div>
+      <button class="btn sm ${o.sold?'':'y'}" data-act="b${i}" ${o.sold||S.coins<o.price?'disabled':''}>${o.sold?'売り切れ':'買う'}</button></div>`;}).join('');
+  openModal(`<h3>💰 旅の商人がやってきた！</h3><div class="shTalk">「へいらっしゃい！ 今日だけの<b>大特価</b>だよ〜！」</div>
+   <div class="shList">${rows}</div><div class="mut" style="text-align:center;font-size:11px">所持 🪙${fmtC(S.coins)}　／　Waveの合間に7〜9Waveごとにやってくる</div>
+   <div class="mbtns"><button class="btn" data-act="close">またね！</button></div>`,acts);
+}
 /* ================= SKILLS ================= */
 const SKILLS=[
  {id:'neba',n:'ネバネバ',ic:'🟢',col:'#b8f04a',cost:300,tgt:'pt',
@@ -2644,6 +2772,9 @@ const SKILLS=[
  {id:'spray',n:'カラースプレー',sn:'スプレー',ic:'🧴',col:'#ff9ee6',cost:800,tgt:'elem',
   cd:l=>60-(l-1)*1.4, val:l=>({sl:0.8+(l-1)*0.12}),
   info:'属性を選ぶと、ステージ上の敵すべてがその属性に変わる',txt:v=>`ペンキで足止め ${v.sl.toFixed(1)}秒`},
+ {id:'flag',n:'フラグ',ic:'🚩',col:'#ff3b3b',cost:1000,tgt:'pt',
+  cd:l=>40-(l-1)*0.8, val:l=>({n:l>=20?3:l>=10?2:1,dur:6+(l-1)*0.2,def:0.05+(l-1)*(0.25/19)}),
+  info:'タップした近くの敵にフラグ！ みんなで集中攻撃して、防御もダウン（Lv10で2本・Lv20で3本）',txt:v=>`フラグ${v.n}本・${v.dur.toFixed(1)}秒・防御-${Math.round(v.def*100)}%`},
 ];
 const SKMAX=20;
 const SK={};SKILLS.forEach(k=>SK[k.id]=k);
@@ -2678,6 +2809,12 @@ function castSkill(id,x,y){
       for(let k=0;k<5;k++)fx({k:'bit',x:e.x,y:e.y,vx:rnd(-2.5,2.5),vy:rnd(-3,0.5),life:0.6,col:EL[el].c,s:rnd(0.08,0.15)});
       if(Math.random()<0.4)fx({k:'num',x:e.x,y:e.y-0.45,life:0.8,text:'ベチャ!',col:EL[el].c,size:0.28});}
     pow(COLS/2,ROWS/2-0.5,'シューッ!!',EL[el].c,1.6);B.shake=6;
+  }
+  if(id==='flag'){
+    const live=B.enemies.filter(e=>!e.dead&&e.y>-0.1).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,v.n);
+    if(!live.length){toast('フラグを立てる敵がいません');return;}
+    live.forEach(e=>{e.pinT=v.dur;e.pinDef=v.def;fx({k:'ring',x:e.x,y:e.y,life:0.5,col:'#ff3b3b',r0:1.2,r1:0.3,w:5});});
+    pow(live[0].x,live[0].y-0.6,'ロックオン!!','#ff3b3b',1.2);
   }
   if(id==='kachi'){
     const live=B.segs.filter(sg=>sg.hp>0);
@@ -2726,7 +2863,7 @@ function zoneSlow(e){let f=1;for(const z of B.zones)if(Math.hypot(e.x-z.x,e.y-z.
 function renderSkillBar(){
   const el=$('#skBar');if(!el)return;
   el.innerHTML=SKILLS.map(sk=>{const l=S.skills[sk.id];
-    return `<button class="skb${l?'':' lock'}${B.aim===sk.id?' aim':''}" data-sk="${sk.id}" style="--sc:${sk.col}"><span class="ski">${l?sk.ic:'🔒'}</span><span class="skn">${sk.sn||sk.n}</span><span class="skl">${l?'Lv'+l:'未解放'}</span><i class="skcd"></i><b class="skt"></b></button>`;}).join('');
+    return `<button class="skb${l?'':' lock'}${B.aim===sk.id?' aim':''}" data-sk="${sk.id}" style="--sc:${sk.col}"><span class="ski">${l?sk.ic:'🔒'}</span><span class="skn">${sk.sn||sk.n}</span><span class="skl">${l?'Lv'+l:'未解放'}</span><i class="skcd"></i><b class="skt"></b></button>`;}).join('')+`<button class="skb itb" id="bItem" style="--sc:#ffb020"><span class="ski">🎒</span><span class="skn">アイテム</span><span class="skl">${ITEMS.reduce((a,it)=>a+(S.items[it.id]||0),0)}個</span></button>`;
   skCache='';
 }
 let skCache='';
@@ -2772,7 +2909,7 @@ $('#skList').addEventListener('click',e=>{const w=e.target.closest('[data-wall]'
 $('#skList').addEventListener('click',e=>{const a=e.target.closest('[data-atk]');if(a&&!a.disabled){let n=+a.dataset.atk,c=0;for(let k=0;k<n;k++)c+=atkCost((S.atkLv||0)+k);if(S.coins<c||(S.atkLv||0)+n>ATKMAX)return;S.coins-=c;S.atkLv=(S.atkLv||0)+n;toast(`💪 全キャラ攻撃力 ×${atkMul().toFixed(2)}！`,'q');save();renderSkills();return;}});
 $('#skList').addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(!b||b.disabled)return;const sk=SK[b.dataset.up],l=S.skills[sk.id],c=skillCost(sk,l);
   if(l>=SKMAX||S.coins<c)return;S.coins-=c;S.skills[sk.id]=l+1;toast(l?`${sk.ic} ${sk.n} Lv.${l+1} に強化！`:`${sk.ic} ${sk.n} を解放！バトル中に使えます`,'q');save();renderSkills();});
-$('#bBot').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(b)pressSkill(b.dataset.sk);});
+$('#bBot').addEventListener('click',e=>{if(e.target.closest('#bItem')){openItems();return;}const b=e.target.closest('[data-sk]');if(b)pressSkill(b.dataset.sk);});
 
 /* ================= BATTLE UI ================= */
 function renderBattleUI(){
@@ -2788,7 +2925,7 @@ function renderBattleUI(){
     top.innerHTML=`<div class="hud"><div class="pill"><span class="elTag" style="background:${elInfo(B.info.el).c}">${B.info.name}</span></div>
       <div class="pill">🌊<span id="hWave"></span></div><div class="pill">❤<span id="hLife"></span></div><div class="pill">👾<span id="hEnemy"></span></div></div>
       <button class="btn sm ctl ${B.paused?'y':''}" id="bPause">${B.paused?'▶':'⏸'}</button>
-      <button class="btn sm ctl ${['','','c','y','p'][B.speed]}" id="bSpeed">×${B.speed}</button>
+      <button class="btn sm ctl ${dopaOn()?'p':['','','c','y','p'][B.speed]}" id="bSpeed">×${spdNow()}</button>
       <button class="btn sm ctl rep" id="bRepair">🧱<small>${B.repUsed?'済':'1000'}</small></button>
       <button class="btn sm ctl" id="bRetreat">🏳</button>`;
     bot.innerHTML=`<div id="skBar"></div>`;
@@ -2989,7 +3126,7 @@ function drawFieldDyn(lt){
       ctx.fillStyle=`rgba(255,255,255,${0.4+tw*0.6})`;ctx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,q=k%2?sr*0.3:sr;ctx.lineTo(sx+Math.cos(a)*q,sy+Math.sin(a)*q);}ctx.fill();}
   ctx.restore();}
   ctx.textAlign='center';ctx.textBaseline='middle';
-  const bs=buffShort();fillTextI(B.ev?`${B.rule?B.rule.n+'／':''}🪙 ×${evCoinMul().toFixed(1)}${bs?'／'+bs:''}`:(bs||(B.ev?'':'🛡 DEFENSE LINE 🛡')),L+W/2,gy+0.26*cs,Math.max(9,cs*0.24),'#111');
+  const bs=buffShort();fillTextI(B.ev?`${B.rule?B.rule.n+'／':''}🪙 ×${fmtC(Math.round(evCoinMul()))}${bs?'／'+bs:''}`:(bs||(B.ev?'':'🛡 DEFENSE LINE 🛡')),L+W/2,gy+0.26*cs,Math.max(9,cs*0.24),'#111');
 }
 function drawWalls(){
   WALLS.forEach((w)=>{
@@ -3037,6 +3174,8 @@ function drawDisTint(){
   if(B.enemies.some(e=>e.dis&&e.el===1)){ctx.fillStyle='rgba(60,200,60,0.06)';ctx.fillRect(L,T,W,H);}
   if(B.def.some(d=>d&&d.frz>0)){ctx.fillStyle='rgba(120,200,255,0.07)';ctx.fillRect(L,T,W,H);}
   ctx.restore();
+  {const t=[B.robo?(B.roboCard?'🤖AUTO+カード':'🤖AUTO'):'',dopaOn()?`💊×8(〜W${B.dopaTo})`:'',pandaF()<1?'🐼お守り':''].filter(Boolean).join(' ');
+   if(t){const fs=Math.max(10,cs*0.24);ctx.font=font(fs);ctx.textAlign='right';ctx.textBaseline='middle';fillTextI(t,L+W-4,oy+ROWS*cs-0.25*cs,fs,'#111','#fff',fs*0.35);}}
   // 妨害ボスがいる時：上に表示
   const ds=B.enemies.filter(e=>e.dis&&!e.dead);if(ds.length){const t=[...new Set(ds.map(e=>e.el))].map(i=>{const c=disCnt(i);return DIS_NAME[i]+(c>1?'×'+c:'');}).join('・'),fs=Math.max(11,cs*0.3);
     ctx.font=font(fs);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=fs*0.3;ctx.strokeStyle='#111';const y=oy-0.25*cs;ctx.strokeText('⚠ '+t,L+W/2,y);ctx.fillStyle='#ff5c8a';ctx.fillText('⚠ '+t,L+W/2,y);}
@@ -3225,6 +3364,7 @@ function drawEnemy(e){
   if(e.stun>0){ctx.fillStyle='#ffd23f';ctx.font=font(R*0.7);ctx.textAlign='center';ctx.textBaseline='middle';const ss=R*0.6;for(let i=0;i<3;i++){const a=B.time*5+i*2.1;ctx.drawImage(icoCanvas('star'),x+Math.cos(a)*R*0.9-ss/2,y-R*1.1+Math.sin(a)*R*0.25-ss/2,ss,ss);}}
   if(e.slow>0){ctx.strokeStyle='#3fc5ff';ctx.lineWidth=2.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(x,y,R*1.25,0,7);ctx.stroke();ctx.setLineDash([]);}
   if(e.t==='gold'){const ss=R*0.7;for(let i=0;i<3;i++){const a=B.time*6+i*2.1;ctx.drawImage(icoCanvas('sparkle'),x+Math.cos(a)*R*1.5-ss/2,y+Math.sin(a)*R*1.5-ss/2,ss,ss);}}
+  if(e.pinT>0){const fs=R*1.3;ctx.drawImage(icoCanvas('pin'),x-fs*0.3,y-R-fs*1.05,fs,fs);ctx.save();ctx.translate(x,y);ctx.rotate(B.time*2);ctx.strokeStyle='#ff3b3b';ctx.lineWidth=2.5;ctx.setLineDash([R*0.3,R*0.25]);ctx.beginPath();ctx.arc(0,0,R*1.45,0,7);ctx.stroke();ctx.restore();}
   // 妨害ボスの効果（見た目）
   if(e.fbT>0){ctx.save();ctx.globalAlpha=0.85;ctx.fillStyle='#ffb020';ctx.strokeStyle='#d63a00';ctx.lineWidth=1.5;for(let i=0;i<6;i++){const a=i/6*Math.PI*2+B.time*3,fl=R*(1.25+0.18*Math.sin(B.time*18+i*2));ctx.beginPath();ctx.moveTo(x+Math.cos(a-0.25)*R*0.9,y+Math.sin(a-0.25)*R*0.9);ctx.lineTo(x+Math.cos(a)*fl,y+Math.sin(a)*fl-R*0.25);ctx.lineTo(x+Math.cos(a+0.25)*R*0.9,y+Math.sin(a+0.25)*R*0.9);ctx.fill();ctx.stroke();}
     ctx.globalAlpha=0.22;ctx.fillStyle='#ff6a2a';ctx.beginPath();ctx.arc(x,y,R*1.05,0,7);ctx.fill();ctx.restore();}
@@ -3285,7 +3425,7 @@ function loop(t){
   const dt=Math.min(0.05,(t-last)/1000||0);last=t;
   if(curTab!=='battle')return;
   if(B.freeze){if(!B.paused&&!modalOpen){B.freeze.t-=dt;if(B.freeze.t<=0){const f=B.freeze;B.freeze=null;pow(f.e.x,f.e.y-0.4,'チェンジ!','#ffd23f',1.1);B.shake=8;}}render();updateHUD();return;}
-  if(B.mode==='run'&&!B.paused&&!modalOpen&&!B.draft){for(let i=0;i<B.speed&&B.mode==='run'&&!B.freeze;i++)update(dt);}
+  if(B.mode==='run'&&!B.paused&&!modalOpen&&!B.draft){for(let i=0,n=spdNow();i<n&&B.mode==='run'&&!B.freeze;i++)update(dt);}
   updateFx(dt);render();updateHUD();updateSkillBar();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(B.mode==='run'&&!B.paused){B.paused=true;renderBattleUI();}if(!window._wipe)try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}}});
