@@ -422,6 +422,11 @@ html[data-theme="mono"] body{filter:grayscale(1) contrast(1.12);}
 .shRow.srUR{background:linear-gradient(135deg,#fff,#ffe7f7,#e6f4ff);box-shadow:2px 2px 0 #111,0 0 0 2px #ff5cc8 inset;}
 .shRow.srSSR{background:#fff9e0;} .shRow.sold{opacity:.45;}
 .skb.itb .ski{font-size:20px;}
+#roboT{position:absolute;left:6px;top:6px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 6px 3px;border:2.5px solid #111;border-radius:12px;background:#ddd;box-shadow:2px 2px 0 #111;font-family:inherit;color:#111;line-height:1.05;}
+#roboT span{font-size:20px;} #roboT b{font-size:12px;font-weight:900;} #roboT small{font-size:8px;font-weight:800;}
+#roboT.on{background:linear-gradient(180deg,#7ff0ff,#3fc5ff);animation:roboP 1.2s ease-in-out infinite;}
+@keyframes roboP{50%{box-shadow:2px 2px 0 #111,0 0 0 4px rgba(63,197,255,.45);}}
+#bSpeed.dp{animation:roboP 0.8s infinite;}
 .gTabs.bxTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;} .gTabs.bxTabs .btn{padding:6px 2px;font-size:13px;white-space:nowrap;}
 .gTabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%;}
 .gTabs .btn{font-size:14px;}
@@ -2123,7 +2128,7 @@ let B;
 function newField(s){
   const info=stageInfo(s),segHp=Math.round(info.segHp*wallMul()*(1+TT().wall/100));
   const segs=[];WALLS.forEach(w=>{for(let k=0;k<2;k++){const cr=[];for(let j=0;j<3;j++)cr.push([rnd(.2,.8),rnd(.1,.9)]);segs.push({r:w.row,c:w.c0+1+2*k,hp:segHp,max:segHp,cr,shk:0});}});
-  B={s,info,mode:'idle',paused:false,speed:B?B.speed:1,wave:0,lives:20+TT().life,maxLives:20+TT().life,enemies:[],projs:[],fx:[],queue:[],spawnT:0,spawnItv:1,betweenT:0,inWave:false,
+  B={s,info,mode:'idle',paused:false,speed:B?Math.min(4,B.speed):1,wave:0,lives:20+TT().life,maxLives:20+TT().life,enemies:[],projs:[],fx:[],queue:[],spawnT:0,spawnItv:1,betweenT:0,inWave:false,
     segs,flow:null,bf:{},shake:0,earned:0,kills:0,wallBroken:0,banner:null,time:0,def:[],selSlot:-1,
     skCd:{},aim:null,zones:[],sweeps:[],hpRef:ENEMY_BASE.hp*info.hpMul,draft:false,cards:[],
     buff:{atk:0,spd:0,rng:0,elem:0,eff:0,slow:0,cd:0,coin:0}};
@@ -2338,7 +2343,6 @@ function waveCleared(){
   if(B.wave%5===0)setTimeout(()=>{if(B.mode==='run')openDraft();},350);
   if(B.shopW==null)B.shopW=SHOP.every[0]+(Math.random()*(SHOP.every[1]-SHOP.every[0]+1)|0);
   if(B.wave>=B.shopW){B.shopW=B.wave+SHOP.every[0]+(Math.random()*(SHOP.every[1]-SHOP.every[0]+1)|0);setTimeout(tryShop,B.wave%5===0?900:450);}
-  if(dopaOn()||B.dopaTo===B.wave)renderBattleUI();
 }
 function spawn(sp){
   const c=Math.random()*COLS|0,T=ET[sp.t];
@@ -2391,7 +2395,7 @@ function update(dt){
   if(B.mode!=='run')return;
   B.enemies=B.enemies.filter(e=>!e.dead);
   B.darkN=disCnt(4);B.darkOn=B.darkN>0;B.grd=calcGuard();
-  if(B.robo)roboTick(dt);
+  if(B.robo&&B.roboOn)roboTick(dt);
   // defenders
   for(let k=0;k<12;k++){
     const uid=S.form[k];if(uid==null)continue;const u=UN(uid);if(!u)continue;
@@ -2627,7 +2631,7 @@ function openDraft(reroll){
    <button class="btn sm drr" id="dReroll" ${B.rerolled||S.coins<100?'disabled':''}>🔄 入れ替え（1回だけ） 🪙100</button>
    <div class="dhint">${buffShort()?`いまの効果：${buffShort()}`:'効果はこのステージの間ずっと続く！'}</div>`;
   el.className='on';
-  if(B.roboCard)setTimeout(roboCardPick,S.skipFx?400:1900);
+  if(B.roboCard&&B.roboOn)setTimeout(roboCardPick,S.skipFx?400:1900);
   if(S.skipFx){el.classList.add('ready');return;}
   const cards=[...el.querySelectorAll('.dcard')],W=el.clientWidth;
   const words=['ドカッ!','ボフッ!','ガシャーン!'];
@@ -2642,7 +2646,7 @@ function openDraft(reroll){
   });
   setTimeout(()=>{el.classList.add('ready');},120+2*420+430+380);
 }
-function roboCardPick(){if(!B.roboCard)return;const el=$('#draft');if(!el.classList.contains('on'))return;let bi=0;B.cards.forEach((p,i)=>{const b=B.cards[bi];if(p.t>b.t||(p.t===b.t&&p.c.id==='atk'))bi=i;});
+function roboCardPick(){if(!B.roboCard||!B.roboOn)return;const el=$('#draft');if(!el.classList.contains('on'))return;let bi=0;B.cards.forEach((p,i)=>{const b=B.cards[bi];if(p.t>b.t||(p.t===b.t&&p.c.id==='atk'))bi=i;});
   el.classList.add('ready');const c=el.querySelectorAll('.dcard')[bi];if(c)c.click();}
 function impact(el,cards,i,word){
   const cd=cards[i];
@@ -2685,29 +2689,34 @@ function applyCard(p){
 
 /* ===== アイテム（試合中にセットして、そのステージだけ使える） ===== */
 const ITEMS=[
- {id:'dopa', n:'ドーパミン剤',ic:'💊',col:'#ff5c8a',price:1e6,d:'5Waveの間、8倍速になる'},
- {id:'robo', n:'高性能ロボ',  ic:'🤖',col:'#3fc5ff',price:1e6,d:'このステージの間、スキルをいい感じのタイミングで自動で使う。壁が壊れたら壁修理も自動。もう一度使うと（2個）パワーアップカードも自動で選ぶ'},
- {id:'panda',n:'パンダのお守り',ic:'🐼',col:'#9be29b',price:1e6,d:'そのWaveの間、すべての敵の妨害を23%軽くする'},
+ {id:'dopa', n:'ドーパミン剤',ic:'💊',col:'#ff5c8a',price:1e6,d:'このステージの間、×8の速さが使えるようになる（×1→×2→×3→×4→×8）'},
+ {id:'robo', n:'高性能ロボ',  ic:'🤖',col:'#3fc5ff',price:1e6,d:'このステージの間、スキルをいい感じのタイミングで自動で使う（画面左上のボタンでON/OFF）。壁が壊れたら壁修理も自動。もう一度使うと（2個）パワーアップカードも自動で選ぶ'},
+ {id:'panda',n:'パンダのお守り',ic:'🐼',col:'#9be29b',price:1e6,d:'このステージの間、すべての敵の妨害を23%軽くする'},
 ];
 const ITD={};ITEMS.forEach(x=>ITD[x.id]=x);
 const ITEM_FX={dopaSpd:8,dopaW:5,panda:0.23};
-function pandaF(){return B&&B.pandaW!=null&&B.pandaW===B.wave?1-ITEM_FX.panda:1;}
-function dopaOn(){return B&&B.mode==='run'&&B.dopaTo!=null&&B.wave<=B.dopaTo;}
-function spdNow(){return dopaOn()?ITEM_FX.dopaSpd:B.speed;}
+// パンダ・ドーパミンは使ったステージの間ずっと効く
+function pandaF(){return B&&B.panda?1-ITEM_FX.panda:1;}
+function dopaOn(){return !!(B&&B.dopa);}
+function spdNow(){return B.speed;}
 function itemNext(){return B.inWave?B.wave:B.wave+1;}
+// ロボのON/OFFボタン（盤面の左上）
+function roboBtn(){let b=$('#roboT');if(!B||!B.robo||B.mode!=='run'){if(b)b.remove();return;}
+  if(!b){b=document.createElement('button');b.id='roboT';$('#cwrap').appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();B.roboOn=B.roboOn?0:1;toast(B.roboOn?'🤖 AUTO ON：ロボにおまかせ':'🤖 AUTO OFF：手動でスキルを使う');roboBtn();});}
+  b.className=B.roboOn?'on':'';b.innerHTML=`<span>🤖</span><b>${B.roboOn?'AUTO':'手動'}</b><small>${B.roboCard?'スキル+カード':'スキル'}</small>`;}
 function openItems(){
   if(B.mode!=='run'){toast('アイテムはバトル中に使えます');return;}
   const acts={close:()=>closeModal()};
-  const st=id=>id==='dopa'?(dopaOn()?`使用中（Wave ${B.dopaTo}まで）`:''):id==='panda'?(B.pandaW!=null&&B.pandaW>=B.wave?`Wave ${B.pandaW} に効く`:''):id==='robo'?(B.roboCard?'スキル＋カード 自動中':B.robo?'スキル 自動中':''):'';
+  const st=id=>id==='dopa'?(dopaOn()?'使用中（速度ボタンで×8まで選べる）':''):id==='panda'?(B.panda?'使用中（このステージの間ずっと）':''):id==='robo'?(B.roboCard?'スキル＋カード 自動':B.robo?'スキル 自動':'')+(B.robo?(B.roboOn?'（ON）':'（OFF中）'):''):'';
   const rows=ITEMS.map(it=>{const n=S.items[it.id]||0,s=st(it.id);let btn='';
     if(it.id==='robo'&&B.robo&&!B.roboCard)btn=`<button class="btn sm p" data-act="u_robo2" ${n<2?'disabled':''}>カードも自動<br><small>2個つかう</small></button>`;
     else if(it.id==='robo'&&B.roboCard)btn='';
-    else btn=`<button class="btn sm p" data-act="u_${it.id}" ${n<1||(it.id==='dopa'&&dopaOn())||(it.id==='panda'&&B.pandaW===itemNext())||(it.id==='robo'&&B.robo)?'disabled':''}>使う</button>`;
+    else btn=`<button class="btn sm p" data-act="u_${it.id}" ${n<1||(it.id==='dopa'&&dopaOn())||(it.id==='panda'&&B.panda)||(it.id==='robo'&&B.robo)?'disabled':''}>使う</button>`;
     return `<div class="itRow"><span class="itIc" style="--ic:${it.col}">${it.ic}</span><div class="itI"><b>${it.n} <small>×${n}</small></b><small>${it.d}</small>${s?`<em>${s}</em>`:''}</div>${btn}</div>`;}).join('');
-  acts.u_dopa=()=>{if(S.items.dopa<1||dopaOn())return;S.items.dopa--;B.dopaTo=itemNext()+ITEM_FX.dopaW-1;save();closeModal();banner('💊 ドーパミン全開!! ×8',1.8);renderBattleUI();};
-  acts.u_panda=()=>{if(S.items.panda<1)return;S.items.panda--;B.pandaW=itemNext();save();closeModal();banner('🐼 パンダのお守り!',1.6);toast(`🐼 Wave ${B.pandaW} の間、妨害が23%軽くなる`,'q');};
-  acts.u_robo=()=>{if(S.items.robo<1||B.robo)return;S.items.robo--;B.robo=1;save();closeModal();banner('🤖 ロボ起動!! AUTO',1.8);};
-  acts.u_robo2=()=>{if(S.items.robo<2||!B.robo||B.roboCard)return;S.items.robo-=2;B.roboCard=1;save();closeModal();banner('🤖 カードも自動!!',1.6);};
+  acts.u_dopa=()=>{if(S.items.dopa<1||dopaOn())return;S.items.dopa--;B.dopa=1;B.speed=8;save();closeModal();banner('💊 ドーパミン全開!! ×8',1.8);renderBattleUI();};
+  acts.u_panda=()=>{if(S.items.panda<1||B.panda)return;S.items.panda--;B.panda=1;save();closeModal();banner('🐼 パンダのお守り!',1.6);toast('🐼 このステージの間、妨害が23%軽くなる','q');};
+  acts.u_robo=()=>{if(S.items.robo<1||B.robo)return;S.items.robo--;B.robo=1;B.roboOn=1;save();closeModal();banner('🤖 ロボ起動!! AUTO',1.8);roboBtn();};
+  acts.u_robo2=()=>{if(S.items.robo<2||!B.robo||B.roboCard)return;S.items.robo-=2;B.roboCard=1;B.roboOn=1;save();closeModal();banner('🤖 カードも自動!!',1.6);roboBtn();};
   openModal(`<h3>🎒 アイテム</h3><div class="mut" style="text-align:center;font-size:12px">このステージの間だけ使えます。商人から買ったり、受信箱でもらえます</div>
    <div class="itList">${rows}</div><div class="mbtns"><button class="btn" data-act="close">閉じる</button></div>`,acts);
 }
@@ -2741,7 +2750,7 @@ function shopOffer(){
   else{const q=[1,1,3,5,10][Math.random()*5|0];o={k:'tix',q,n:`ガチャチケット ×${q}`,ic:'🎟',rare:'N',base:SHOP.base.tix*q};}
   o.price=nicePrice(o.base*f);o.fake=nicePrice(Math.max(o.price,o.base)*(1.3+Math.random()*0.6));if(o.fake<=o.price)o.fake=nicePrice(o.price*1.4);
   o.off=Math.round((1-o.price/o.fake)*100);return o;}
-function tryShop(){if(!B||B.mode!=='run')return;if(B.roboCard)return;/* ロボ×2（カードも自動）中は商人をスキップ */if(B.draft||modalOpen){setTimeout(tryShop,300);return;}openShop();}
+function tryShop(){if(!B||B.mode!=='run')return;if(B.roboCard&&B.roboOn)return;/* ロボ×2（カードも自動）中は商人をスキップ */if(B.draft||modalOpen){setTimeout(tryShop,300);return;}openShop();}
 function openShop(list){
   const L=list||Array.from({length:SHOP.slots},shopOffer);const acts={close:()=>{closeModal();toast('💰「まいど〜！ またね〜！」');}};
   const rows=L.map((o,i)=>{acts['b'+i]=()=>{if(o.sold||S.coins<o.price)return;S.coins-=o.price;o.sold=1;S.st.shopBuy=(S.st.shopBuy||0)+1;
@@ -2913,6 +2922,7 @@ $('#bBot').addEventListener('click',e=>{if(e.target.closest('#bItem')){openItems
 
 /* ================= BATTLE UI ================= */
 function renderBattleUI(){
+  setTimeout(roboBtn,0);
   const info=stageInfo(S.sel),top=$('#bTop'),bot=$('#bBot');
   if(B.mode==='idle'){
     const es=isES(S.sel),locked=es?!esOpen(S.sel):S.sel>S.cleared,fst=isFirst(S.sel);
@@ -2925,7 +2935,7 @@ function renderBattleUI(){
     top.innerHTML=`<div class="hud"><div class="pill"><span class="elTag" style="background:${elInfo(B.info.el).c}">${B.info.name}</span></div>
       <div class="pill">🌊<span id="hWave"></span></div><div class="pill">❤<span id="hLife"></span></div><div class="pill">👾<span id="hEnemy"></span></div></div>
       <button class="btn sm ctl ${B.paused?'y':''}" id="bPause">${B.paused?'▶':'⏸'}</button>
-      <button class="btn sm ctl ${dopaOn()?'p':['','','c','y','p'][B.speed]}" id="bSpeed">×${spdNow()}</button>
+      <button class="btn sm ctl ${B.speed===8?'p dp':['','','c','y','p'][B.speed]}" id="bSpeed">×${B.speed}</button>
       <button class="btn sm ctl rep" id="bRepair">🧱<small>${B.repUsed?'済':'1000'}</small></button>
       <button class="btn sm ctl" id="bRetreat">🏳</button>`;
     bot.innerHTML=`<div id="skBar"></div>`;
@@ -2968,7 +2978,7 @@ $('#bBot').addEventListener('click',e=>{
 });
 function ctlClick(id){
   if(id==='bPause'&&B.mode==='run'){B.paused=!B.paused;B.aim=null;renderBattleUI();}
-  if(id==='bSpeed'){B.speed=B.speed>=4?1:B.speed+1;if(B.speed>=2&&!S.st.used2x){S.st.used2x=1;save();}renderBattleUI();}
+  if(id==='bSpeed'){const cyc=dopaOn()?[1,2,3,4,8]:[1,2,3,4],i=cyc.indexOf(B.speed);B.speed=cyc[(i+1)%cyc.length];if(B.speed>=2&&!S.st.used2x){S.st.used2x=1;save();}renderBattleUI();}
   if(id==='bRetreat'&&B.mode==='run'){const wp=B.paused;B.paused=true;
     openModal(`<h3>撤退しますか？</h3><div style="text-align:center;font-weight:700">獲得済みのコイン（🪙${B.earned}）はそのまま残ります${B.ev?'<br><span style="color:#e33">イベントチケットは戻りません</span>':''}</div><div class="mbtns"><button class="btn" data-act="no">続ける</button><button class="btn p" data-act="yes">撤退する</button></div>`,
     {no:()=>{B.paused=wp;closeModal();renderBattleUI();},yes:()=>{closeModal();save();toIdle();},_bgf:()=>{B.paused=wp;closeModal();renderBattleUI();}});}
@@ -3174,7 +3184,7 @@ function drawDisTint(){
   if(B.enemies.some(e=>e.dis&&e.el===1)){ctx.fillStyle='rgba(60,200,60,0.06)';ctx.fillRect(L,T,W,H);}
   if(B.def.some(d=>d&&d.frz>0)){ctx.fillStyle='rgba(120,200,255,0.07)';ctx.fillRect(L,T,W,H);}
   ctx.restore();
-  {const t=[B.robo?(B.roboCard?'🤖AUTO+カード':'🤖AUTO'):'',dopaOn()?`💊×8(〜W${B.dopaTo})`:'',pandaF()<1?'🐼お守り':''].filter(Boolean).join(' ');
+  {const t=[dopaOn()?'💊×8解放中':'',pandaF()<1?'🐼お守り':''].filter(Boolean).join(' ');
    if(t){const fs=Math.max(10,cs*0.24);ctx.font=font(fs);ctx.textAlign='right';ctx.textBaseline='middle';fillTextI(t,L+W-4,oy+ROWS*cs-0.25*cs,fs,'#111','#fff',fs*0.35);}}
   // 妨害ボスがいる時：上に表示
   const ds=B.enemies.filter(e=>e.dis&&!e.dead);if(ds.length){const t=[...new Set(ds.map(e=>e.el))].map(i=>{const c=disCnt(i);return DIS_NAME[i]+(c>1?'×'+c:'');}).join('・'),fs=Math.max(11,cs*0.3);
