@@ -1891,7 +1891,7 @@ const MAILS=[
 10Waveごとに、10%の確率で金色の小さな敵が出てきます。とても速くてタフで、攻撃をかわすことも。下までたどり着くと横に逃げてしまいますが、倒すとレジェンドチケットが必ずもらえます！
 
 【アイテム・旅の商人】
-バトル中は「🎒アイテム」から、ドーパミン剤（5Waveの間8倍速）・高性能ロボ（スキルを自動で使う／2個でカードも自動）・パンダのお守り（そのWaveの妨害-23%）が使えます。7〜9Waveごとに旅の商人が来て、いろいろな品物を売ってくれます（値段は商人の気分しだい）。
+バトル中は「🎒アイテム」から、ドーパミン剤（ステージの間×8が使える）・高性能ロボ（スキルを自動で使う／もう1個でカードも自動。合計2個）・パンダのお守り（ステージの間 妨害-23%）が使えます。7〜9Waveごとに旅の商人が来て、いろいろな品物を売ってくれます（値段は商人の気分しだい）。
 
 【ガチャメーター】
 ガチャを引くたびにメーターがたまり、50回ごとにキンキラ挑戦チケット、500回ごとにアクションコードがもらえます。
@@ -1932,9 +1932,9 @@ const MAILS=[
 
 ■ アイテム
 バトル中、スキルの横の「🎒アイテム」から使えます。効果はそのステージの間だけです。
-・💊 ドーパミン剤：5Waveの間、8倍速！
-・🤖 高性能ロボ：ステージクリアまで、スキルをいい感じのタイミングで自動で使ってくれます。壁が壊れたら壁修理も自動！ もう一度使う（2個）と、パワーアップカードも自動で選んでくれます。
-・🐼 パンダのお守り：そのWaveの間、すべての敵の妨害を23%軽くします。
+・💊 ドーパミン剤：ステージの間、×8の速さが使える！
+・🤖 高性能ロボ：ステージクリアまで、スキルをいい感じのタイミングで自動で使ってくれます。壁が壊れたら壁修理も自動！ もう1個使うと（合計2個）、パワーアップカードも自動で選んでくれます。
+・🐼 パンダのお守り：ステージの間、すべての敵の妨害を23%軽くします。
 
 ■ 旅の商人
 バトル中、7〜9Waveごとに旅の商人がやってきます！
@@ -2690,7 +2690,7 @@ function applyCard(p){
 /* ===== アイテム（試合中にセットして、そのステージだけ使える） ===== */
 const ITEMS=[
  {id:'dopa', n:'ドーパミン剤',ic:'💊',col:'#ff5c8a',price:1e6,d:'このステージの間、×8の速さが使えるようになる（×1→×2→×3→×4→×8）'},
- {id:'robo', n:'高性能ロボ',  ic:'🤖',col:'#3fc5ff',price:1e6,d:'このステージの間、スキルをいい感じのタイミングで自動で使う（画面左上のボタンでON/OFF）。壁が壊れたら壁修理も自動。もう一度使うと（2個）パワーアップカードも自動で選ぶ'},
+ {id:'robo', n:'高性能ロボ',  ic:'🤖',col:'#3fc5ff',price:1e6,d:'このステージの間、スキルをいい感じのタイミングで自動で使う（画面左上のボタンでON/OFF）。壁が壊れたら壁修理も自動。もう1個使うと（合計2個）パワーアップカードも自動で選ぶ'},
  {id:'panda',n:'パンダのお守り',ic:'🐼',col:'#9be29b',price:1e6,d:'このステージの間、すべての敵の妨害を23%軽くする'},
 ];
 const ITD={};ITEMS.forEach(x=>ITD[x.id]=x);
@@ -2709,14 +2709,14 @@ function openItems(){
   const acts={close:()=>closeModal()};
   const st=id=>id==='dopa'?(dopaOn()?'使用中（速度ボタンで×8まで選べる）':''):id==='panda'?(B.panda?'使用中（このステージの間ずっと）':''):id==='robo'?(B.roboCard?'スキル＋カード 自動':B.robo?'スキル 自動':'')+(B.robo?(B.roboOn?'（ON）':'（OFF中）'):''):'';
   const rows=ITEMS.map(it=>{const n=S.items[it.id]||0,s=st(it.id);let btn='';
-    if(it.id==='robo'&&B.robo&&!B.roboCard)btn=`<button class="btn sm p" data-act="u_robo2" ${n<2?'disabled':''}>カードも自動<br><small>2個つかう</small></button>`;
+    if(it.id==='robo'&&B.robo&&!B.roboCard)btn=`<button class="btn sm p" data-act="u_robo2" ${n<1?'disabled':''}>カードも自動<br><small>もう1個つかう</small></button>`;
     else if(it.id==='robo'&&B.roboCard)btn='';
     else btn=`<button class="btn sm p" data-act="u_${it.id}" ${n<1||(it.id==='dopa'&&dopaOn())||(it.id==='panda'&&B.panda)||(it.id==='robo'&&B.robo)?'disabled':''}>使う</button>`;
     return `<div class="itRow"><span class="itIc" style="--ic:${it.col}">${it.ic}</span><div class="itI"><b>${it.n} <small>×${n}</small></b><small>${it.d}</small>${s?`<em>${s}</em>`:''}</div>${btn}</div>`;}).join('');
   acts.u_dopa=()=>{if(S.items.dopa<1||dopaOn())return;S.items.dopa--;B.dopa=1;B.speed=8;save();closeModal();banner('💊 ドーパミン全開!! ×8',1.8);renderBattleUI();};
   acts.u_panda=()=>{if(S.items.panda<1||B.panda)return;S.items.panda--;B.panda=1;save();closeModal();banner('🐼 パンダのお守り!',1.6);toast('🐼 このステージの間、妨害が23%軽くなる','q');};
   acts.u_robo=()=>{if(S.items.robo<1||B.robo)return;S.items.robo--;B.robo=1;B.roboOn=1;save();closeModal();banner('🤖 ロボ起動!! AUTO',1.8);roboBtn();};
-  acts.u_robo2=()=>{if(S.items.robo<2||!B.robo||B.roboCard)return;S.items.robo-=2;B.roboCard=1;B.roboOn=1;save();closeModal();banner('🤖 カードも自動!!',1.6);roboBtn();};
+  acts.u_robo2=()=>{if(S.items.robo<1||!B.robo||B.roboCard)return;S.items.robo-=1;B.roboCard=1;B.roboOn=1;save();closeModal();banner('🤖 カードも自動!!',1.6);roboBtn();};
   openModal(`<h3>🎒 アイテム</h3><div class="mut" style="text-align:center;font-size:12px">このステージの間だけ使えます。商人から買ったり、受信箱でもらえます</div>
    <div class="itList">${rows}</div><div class="mbtns"><button class="btn" data-act="close">閉じる</button></div>`,acts);
 }
