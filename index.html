@@ -9,7 +9,7 @@
 <style>
 :root{--ink:#111;--bd:3px solid #111;--sh:3px 3px 0 #111;--cream:#fff8e6;--yel:#ffd23f;--pink:#ff5c8a;--cyan:#3fc5ff;--grn:#5fd35f;--pur:#a66bff;--org:#ff9a3c;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;margin:0;height:100%;overflow:hidden;overscroll-behavior:none;}
 body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","M PLUS Rounded 1c","Yu Gothic",system-ui,sans-serif;color:#111;background:var(--cream);background-image:radial-gradient(#f1d49b 1.3px,transparent 1.5px);background-size:14px 14px;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-touch-callout:none;}
 button{font-family:inherit;color:#111;}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top);}
@@ -1559,6 +1559,8 @@ const TK={
  boss:{n:'ボスへのダメージ',s:'王',v:8,u:'%'}, coin:{n:'獲得コイン',s:'金',v:5,u:'%'},
  wall:{n:'壊せる壁の耐久',s:'壁',v:8,u:'%'},  cd:{n:'スキルのクールタイム',s:'CT',v:1,u:'%',neg:1},
  life:{n:'スタート時のライフ',s:'命',v:1,u:''},
+ dGrass:{n:'草の妨害（敵の回復量）',s:'草',v:1,u:'%',neg:1},dFire:{n:'炎の妨害（敵の強化）',s:'炎',v:1,u:'%',neg:1},
+ dWater:{n:'水の妨害（こおる時間）',s:'水',v:1,u:'%',neg:1},dLight:{n:'光の妨害（攻撃の無効率）',s:'光',v:1,u:'%',neg:1},dDark:{n:'闇の妨害（能力ダウン）',s:'闇',v:1,u:'%',neg:1},
 };
 const TREE_CAP={eSpd:40,eHp:35,cd:40,crit:60,eff:60};   // 上限（%）
 const TREE=(()=>{
@@ -1620,6 +1622,15 @@ const TREE=(()=>{
     a=a0+du*(lanesN+GAP);
   });
   // ---- 超外側の塗りの星（そのレアの区画をすべて解放するとひらく。100B〜10Tのとても高い星） ----
+  // ---- 妨害よわめ：草→炎→水→光→闇の順。「敵よわらせ」の先から外へ。各属性42個（1個-1%）。値段は固定 ----
+  {const bE=BR.findIndex(b=>b.base==='eSpd'),br=BR[bE],end=N.filter(n=>n.b===bE&&n.k==='eSpd'&&!n.bud).sort((a,b)=>b.d-a.d)[0];
+   const DS=[['dGrass',1,5e6,5e7],['dFire',2,5e7,5e8],['dWater',0,5e8,2e9],['dLight',3,2e9,1e10],['dDark',4,1e10,5e10]],OFF=[-3,-2,-1,1,2,3],L=7;
+   let prev=end,rh=Math.hypot(end.x,end.y)+1.6,gate=null;const ac=br.ang;
+   DS.forEach(([k,ei,c0,c1],si)=>{const sec=[],col=EL[ei].c,cost=j=>Math.round(c0*Math.pow(c1/c0,j/(L*6))/1e5)*1e5;let cnt=0;
+     const hub=add({p:prev.id,b:bE,d:prev.d+1,rad:0.36,hub:1,ultra:1,dred:1,col,k,q:null,gate,cfix:cost(0),x:Math.cos(ac)*rh,y:Math.sin(ac)*rh});sec.push(hub.id);
+     const sp=Math.min(0.11,0.85/(rh+1.2));
+     OFF.forEach(o=>{let pv=hub;const an=ac+o*sp;for(let j=0;j<L;j++){const n=add({p:pv.id,b:bE,d:hub.d+1+j,rad:0.27,ultra:1,dred:1,col,k,q:null,cfix:cost(++cnt),x:Math.cos(an)*(rh+1.2+j),y:Math.sin(an)*(rh+1.2+j)});sec.push(n.id);pv=n;}});
+     SEC['d'+si]=sec;gate='d'+si;prev=hub;rh+=L+2.6;});}
   ULS.forEach(o=>{const sec=[];let pv=o.hub;for(let j=0;j<o.n;j++){const P0={x:Math.cos(o.ac)*(o.rh+j*1.05),y:Math.sin(o.ac)*(o.rh+j*1.05)};
       const n=add(Object.assign({p:pv.id,b:o.bi,d:pv.d+1,rad:0.33,ultra:1,k:'paintR',q:o.k,v:1,gate:j===0?o.k:null,cfix:Math.round(100e9*Math.pow(100,j/(o.n-1))/1e9)*1e9},P0));sec.push(n.id);pv=n;}
     SEC[o.k+'u']=sec;});
@@ -1663,7 +1674,7 @@ function tGate(n){return n.gate!=null&&!tHas(n.id)&&!tSecDone(n.gate);}
 function tOpen(n){return !tHas(n.id)&&(n.p<0||tHas(n.p))&&(n.ultra||n.d<=tMaxD())&&!tGate(n);}
 function tArea(n){return !tHas(n.id)&&!n.ultra&&n.d>tMaxD();}
 let _TT=null;
-function TT(){if(_TT)return _TT;const t={atk:0,crit:0,rng:0,spd:0,eff:0,elemAll:0,eSpd:0,eHp:0,boss:0,coin:0,wall:0,cd:0,life:0,atkR:Array(RAR.length).fill(0),rngR:Array(RAR.length).fill(0),spdR:Array(RAR.length).fill(0),paintR:Array(RAR.length).fill(0),elem:[0,0,0,0,0]};
+function TT(){if(_TT)return _TT;const t={dGrass:0,dFire:0,dWater:0,dLight:0,dDark:0,atk:0,crit:0,rng:0,spd:0,eff:0,elemAll:0,eSpd:0,eHp:0,boss:0,coin:0,wall:0,cd:0,life:0,atkR:Array(RAR.length).fill(0),rngR:Array(RAR.length).fill(0),spdR:Array(RAR.length).fill(0),paintR:Array(RAR.length).fill(0),elem:[0,0,0,0,0]};
   for(const id of (S.tree||[])){const n=TREE.N[id];if(!n||n.root)continue;const v=tVal(n);if(Array.isArray(t[n.k]))t[n.k][n.q]+=v;else t[n.k]+=v;}
   for(const k in TREE_CAP)t[k]=Math.min(TREE_CAP[k],t[k]);return _TT=t;}
 function treeApply(o,u){
@@ -1678,7 +1689,7 @@ function openTree(){
   if(!S.tree)S.tree=[];
   const ov=document.createElement('div');ov.id='treeOv';
   ov.innerHTML=`<canvas></canvas>
-   <div class="trTop"><div class="pill">🪙 <span class="trC"></span></div><div class="pill">🪐 <span class="trN"></span>/${TREE.N.length-1}</div><span class="sp"></span>
+   <div class="trTop"><div class="pill">🪙 <span class="trC"></span></div><div class="pill">🪐 <span class="trN"></span></div><span class="sp"></span>
     <button class="btn sm" data-t="sum">効果</button><button class="btn sm p" data-t="close">✕</button></div>
    <div class="pill trA">🌌 開拓 <span class="trD"></span></div><div class="trZoom"><button class="btn sm" data-t="zin">＋</button><button class="btn sm" data-t="zout">－</button><button class="btn sm" data-t="home" style="font-size:12px">中央</button></div>
    <div class="trInfo"></div>`;
@@ -1714,10 +1725,10 @@ function openTree(){
 }
 function trInfo(){
   if(!TV)return;const n=TREE.N[TV.sel],has=tHas(n.id),op=tOpen(n),cost=tCost(n),br=n.b>=0?TREE.BR[n.b]:null;
-  TV.ov.querySelector('.trC').textContent=fmtC(S.coins);TV.ov.querySelector('.trN').textContent=(S.tree||[]).length;TV.ov.querySelector('.trD').textContent=`${tMaxD()}/${TREE_MAXD}段`;
-  TV.ov.querySelector('.trInfo').innerHTML=`<div class="trI1"><span class="trDot" style="background:${br?br.col:'#ffd23f'}">${tLabel(n)}</span>
+  TV.ov.querySelector('.trC').textContent=fmtC(S.coins);TV.ov.querySelector('.trN').textContent=`${(S.tree||[]).length}/${TREE.N.length-1}（${tPct()}%）`;TV.ov.querySelector('.trD').textContent=`${tMaxD()}/${TREE_MAXD}段`;
+  TV.ov.querySelector('.trInfo').innerHTML=`<div class="trI1"><span class="trDot" style="background:${n.col?n.col:br?br.col:'#ffd23f'}">${tLabel(n)}</span>
     <div class="trI2"><b>${n.root?'スタート':tText(n)}</b><small>${br?`${br.n}の星 ・ ${n.d}段目`:'ここから星をつないでいこう！'}</small></div>
-    ${n.root?'':has?'<span class="mut">解放済み</span>':tGate(n)&&tHas(n.p)?`<span class="mut" style="font-size:11px;text-align:center">🔒 ${RAR[n.gate].n}の星を<br>すべて解放すると<br>ひらく</span>`:tArea(n)?`<span class="mut" style="font-size:11px;text-align:center;color:#6a4bd1">🌌 未開拓エリア<br>ステージ <b>${stLbl(tNeedStage(n.d))}</b><br>をクリアで開拓</span>`:op?`<button class="btn y" data-t="buy" ${S.coins<cost?'disabled':''}>解放<br>🪙${fmtC(cost)}</button>`:`<span class="mut" style="font-size:11px;text-align:center">🔒 手前の星を<br>解放しよう<br>🪙${fmtC(cost)}</span>`}</div>`;
+    ${n.root?'':has?'<span class="mut">解放済み</span>':tGate(n)&&tHas(n.p)?`<span class="mut" style="font-size:11px;text-align:center">🔒 ${typeof n.gate==='string'?TK[TREE.N[TREE.SEC[n.gate][0]].k].s:RAR[n.gate].n}の星を<br>すべて解放すると<br>ひらく</span>`:tArea(n)?`<span class="mut" style="font-size:11px;text-align:center;color:#6a4bd1">🌌 未開拓エリア<br>ステージ <b>${stLbl(tNeedStage(n.d))}</b><br>をクリアで開拓</span>`:op?`<button class="btn y" data-t="buy" ${S.coins<cost?'disabled':''}>解放<br>🪙${fmtC(cost)}</button>`:`<span class="mut" style="font-size:11px;text-align:center">🔒 手前の星を<br>解放しよう<br>🪙${fmtC(cost)}</span>`}</div>`;
 }
 function trBuy(){
   const n=TREE.N[TV.sel],cost=tCost(n);if(!tOpen(n)||S.coins<cost)return;
@@ -1732,6 +1743,7 @@ function trSummary(){
   P('全キャラ火力',t.atk,'%');P('全キャラ射程',t.rng,'%');P('全キャラ攻撃速度',t.spd,'%');P('会心率',t.crit,'%');P('足止め発動率',t.eff,'%');
   RAR.forEach((x,r)=>{P(`${x.n}の火力`,t.atkR[r],'%');P(`${x.n}の射程`,t.rngR[r],'%');P(`${x.n}の攻撃速度`,t.spdR[r],'%');P(`${x.n}の塗り回数`,t.paintR[r],'回');});
   P('全属性の特効',t.elemAll,'%');EL.forEach((e,i)=>P(`${e.n}特効`,t.elem[i],'%'));
+  P('草の妨害（回復量）',t.dGrass,'%',1);P('炎の妨害（強化）',t.dFire,'%',1);P('水の妨害（こおる時間）',t.dWater,'%',1);P('光の妨害（無効率）',t.dLight,'%',1);P('闇の妨害（能力ダウン）',t.dDark,'%',1);
   P('敵の移動速度',t.eSpd,'%',1);P('敵のHP',t.eHp,'%',1);P('ボスへのダメージ',t.boss,'%');P('獲得コイン',t.coin,'%');P('壊せる壁の耐久',t.wall,'%');P('スキルのクールタイム',t.cd,'%',1);P('スタート時のライフ',t.life,'');
   openModal(`<h3>🪐 ギャラクシーの効果</h3><div class="trSum">${rows.join('')||'<div class="mut" style="text-align:center;padding:20px">まだ何も解放していません</div>'}</div>
    <div class="mut" style="text-align:center;font-size:11px">敵の速度は最大-40%、敵のHPは最大-35%、クールタイムは最大-40%まで</div><div class="mbtns"><button class="btn" data-act="close">閉じる</button></div>`,{});
@@ -1756,7 +1768,7 @@ function trDraw(){
   const md=tMaxD(),vis=n=>{const X=sx(n.x),Y=sy(n.y);return X>-60&&X<W+60&&Y>-60&&Y<H+60;};
   // ---- 線 ----
   c.lineCap='round';
-  for(const n of TREE.N){if(n.p<0)continue;const p=TREE.N[n.p];if(!vis(n)&&!vis(p))continue;const col=TREE.BR[n.b].col,has=tHas(n.id),op=tOpen(n);
+  for(const n of TREE.N){if(n.p<0)continue;const p=TREE.N[n.p];if(!vis(n)&&!vis(p))continue;const col=n.col||TREE.BR[n.b].col,has=tHas(n.id),op=tOpen(n);
     c.beginPath();c.moveTo(sx(p.x),sy(p.y));c.quadraticCurveTo(sx(n.qx),sy(n.qy),sx(n.x),sy(n.y));
     if(has){c.globalAlpha=0.3;c.strokeStyle=col;c.lineWidth=Math.max(3,z*0.26);c.stroke();c.globalAlpha=1;c.lineWidth=Math.max(1.2,z*0.08);c.stroke();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=Math.max(0.6,z*0.025);c.stroke();}
     else if(op){c.setLineDash([z*0.12,z*0.1]);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=Math.max(1,z*0.045);c.stroke();c.setLineDash([]);}
@@ -1765,7 +1777,7 @@ function trDraw(){
   if(false)TREE.BR.forEach(b=>{const x=sx(b.lab.x),y=sy(b.lab.y)-z*0.6;const fs=Math.max(11,Math.min(22,z*0.38));
     c.font=font(fs);c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=fs*0.32;c.strokeStyle='#0a0f33';c.strokeText(b.n,x,y);c.fillStyle=b.col;c.fillText(b.n,x,y);});
   // ---- 星のノード ----
-  for(const n of TREE.N){if(!vis(n))continue;const X=sx(n.x),Y=sy(n.y),r=n.rad*z,has=tHas(n.id),op=tOpen(n),col=n.b>=0?TREE.BR[n.b].col:'#ffd23f';
+  for(const n of TREE.N){if(!vis(n))continue;const X=sx(n.x),Y=sy(n.y),r=n.rad*z,has=tHas(n.id),op=tOpen(n),col=n.col||(n.b>=0?TREE.BR[n.b].col:'#ffd23f');
     const R=r*(n.root?1.75:1.4),rot=n.root?0:((n.id*0.618)%1-0.5)*0.5,ar=n.d>md&&!has&&!n.ultra;
     if(r<1.5){c.fillStyle=has?col:op?'#fff':ar?'rgba(170,140,255,.3)':'rgba(200,210,255,.45)';c.fillRect(X-1,Y-1,2,2);continue;}
     if(r<6||lite){}
@@ -1777,7 +1789,7 @@ function trDraw(){
     else if(op){c.fillStyle='#fffbe8';c.fill();c.lineWidth=Math.max(1.5,z*0.05)+pulse*z*0.05;c.strokeStyle=col;c.stroke();}
     else if(ar){c.fillStyle='rgba(120,90,210,.14)';c.fill();c.lineWidth=1;c.strokeStyle='rgba(170,140,255,.28)';c.stroke();}
     else{c.fillStyle='rgba(150,165,230,.22)';c.fill();c.lineWidth=1;c.strokeStyle='rgba(205,215,255,.45)';c.stroke();}
-    if(n.ultra&&r>=3){c.save();c.translate(X,Y);c.rotate(V.t*0.8+n.id);c.setLineDash([z*0.08,z*0.06]);c.lineWidth=Math.max(1.5,z*0.04);c.strokeStyle=has?'#fff':'#ffd23f';c.beginPath();c.arc(0,0,R*1.35,0,7);c.stroke();c.restore();}
+    if(n.ultra&&!n.dred&&r>=3){c.save();c.translate(X,Y);c.rotate(V.t*0.8+n.id);c.setLineDash([z*0.08,z*0.06]);c.lineWidth=Math.max(1.5,z*0.04);c.strokeStyle=has?'#fff':'#ffd23f';c.beginPath();c.arc(0,0,R*1.35,0,7);c.stroke();c.restore();}
     if(n.id===V.sel){c.beginPath();c.arc(X,Y,R+z*0.16,0,7);c.setLineDash([z*0.1,z*0.08]);c.lineWidth=Math.max(2,z*0.06);c.strokeStyle='#ffe14d';c.stroke();c.setLineDash([]);}
     if(r>=7){const lab=tLabel(n),fs=r*(n.root?0.6:lab.length>=3?0.55:lab.length===2?0.72:0.95);c.font=font(fs);c.textAlign='center';c.textBaseline='middle';
       if(has||n.root){c.lineJoin='round';c.lineWidth=fs*0.3;c.strokeStyle='#0a0f33';c.strokeText(lab,X,Y+r*0.08);c.fillStyle='#fff';c.fillText(lab,X,Y+r*0.08);}
@@ -1789,9 +1801,10 @@ function trDraw(){
     const fs=Math.max(18,z*0.5)*(p<0.2?0.5+p*2.5:1);c.globalAlpha=Math.max(0,1-Math.max(0,p-0.6)/0.4);c.font=font(fs);c.textAlign='center';c.lineJoin='round';c.lineWidth=fs*0.25;c.strokeStyle='#0a0f33';c.strokeText(b.txt,X,Y-z*0.8-p*20);c.fillStyle='#ffd23f';c.fillText(b.txt,X,Y-z*0.8-p*20);c.globalAlpha=1;
     if(p>=1)V.burst=null;}
 }
+function tPct(){const n=(S.tree||[]).length,all=TREE.N.length-1;const p=n/all*100;return n>=all?'100':p<10?p.toFixed(2):p.toFixed(1);}
 function treeCard(){const n=(S.tree||[]).length,all=TREE.N.length-1;
   return `<div class="panel skc" style="background:linear-gradient(135deg,#e7e0ff,#d8ecff)"><div class="skic" style="background:#1d1f5c">🪐</div>
-   <div class="qi"><div class="qt">ギャラクシー <span class="mut">${n}/${all}</span></div><div class="mut" style="font-size:11px">🌌 開拓エリア ${tMaxD()}/${TREE_MAXD}段${tMaxD()<TREE_MAXD?`（次は ${stLbl(tNeedStage(tMaxD()+1))} クリアで拡大）`:'（全エリア開拓！）'}</div><div class="qd">真ん中のSTARTから星をつないで、火力・射程・レアリティ別の強化・敵よわらせ・ボス・コインなどを少しずつ解放！</div>
+   <div class="qi"><div class="qt">ギャラクシー <span class="mut">${n}/${all}</span> <b style="color:#a66bff">${tPct()}%</b></div><div class="mut" style="font-size:11px">🌌 開拓エリア ${tMaxD()}/${TREE_MAXD}段${tMaxD()<TREE_MAXD?`（次は ${stLbl(tNeedStage(tMaxD()+1))} クリアで拡大）`:'（全エリア開拓！）'}</div><div class="qd">真ん中のSTARTから星をつないで、火力・射程・レアリティ別の強化・敵よわらせ・ボス・コインなどを少しずつ解放！</div>
    <div class="qbar"><i style="width:${n/all*100}%;background:#a66bff"></i></div></div>
    <div class="qrw"><button class="btn sm pu" data-tree="1">ひらく</button></div></div>`;}
 
@@ -1882,7 +1895,7 @@ const MAILS=[
 ステージ一覧を横にスライドすると、無属性＋5属性のエレメントステージ（各60ステージ・全部50Wave）が遊べます。1ステージ目は通常の70-15と同じ強さ。エレメントステージは毎Waveに妨害ボスが出ます。15ステージ目からボスが増え、31ステージ目からは妨害ボスが複数出てきます（同じ属性の妨害ボスが複数いると、妨害が少しずつ強くなる。最大3体分）。60ステージ目はボスだけが出てきます。無属性のステージは妨害ボスがいない代わりに敵がとても強く、スプレーやペンキが効きません。通常ステージの30-1をクリアすると解放されます。
 
 【妨害ボス】
-30-1以降とエレメントステージのボスWaveには、属性チェンジしない「妨害ボス」が出ます。炎＝まわりの敵を強化、水＝キャラをこおらせる、草＝敵を回復し続ける、光＝攻撃を完全に無効にするベール、闇＝いる限りキャラの攻撃・射程・速度が80%ダウン。アクションコードの「こおりガード」「ベールやぶり」「やみよけ」で対策できます。水・光・闇の妨害は、その属性に特効を持つキャラなら軽くなります。スプレーやペンキは効きません。
+30-1以降とエレメントステージのボスWaveには、属性チェンジしない「妨害ボス」が出ます。炎＝まわりの敵をめちゃくちゃ強化（壁が一瞬で壊れる）、水＝キャラを約30秒こおらせる、草＝敵をどんどん回復する、光＝攻撃を完全に無効にするベール、闇＝いる限りキャラの攻撃・射程・速度が80%ダウン。アクションコードの「こおりガード」「ベールやぶり」「やみよけ」で対策できます。水・光・闇の妨害は、その属性に特効を持つキャラなら軽くなります。スプレーやペンキは効きません。ギャラクシーの「妨害よわめ」の星（草→炎→水→光→闇の順にひらく）で、妨害を属性ごとに軽くできます。
 
 【ボム】
 5-1からは、壁だけをこわすボムが出てきます（20-1からだんだん増える。キンキラは10Wave目から）。ゆっくり歩いて壁にぶつかると大爆発！ レベルMAXの壁でも8割けずられます。ライフは減らしません。
@@ -2286,20 +2299,21 @@ function genESWave(s,w){
 /* ===== 妨害ボス（属性チェンジしない・属性ごとに妨害してくる） =====
    通常ステージは30-1（from）以降、エレメントステージは最初から、ボスWaveの大ボスが妨害ボスになる */
 const DIS={from:435,
-  fire:{cd:15,dur:4,def:0.3,spd:1.4,brk:2},     // 炎：防御30%・速度1.4倍・壁こわし2倍を4秒（出現してすぐ）
-  water:{cd:10,first:4,n:[2,3],dur:[4,5]},      // 水：キャラを2〜3体 4〜5秒こおらせる
-  grass:{rate:0.015,bossRate:0.008},            // 草：毎秒 最大HPの1.5%回復（ボス自身は0.8%）
+  fire:{cd:15,dur:4,def:0.6,spd:2.0,brk:20},    // 炎：めちゃくちゃ強化（壁こわし20倍＝一瞬で壁が壊れる）     // 炎：防御30%・速度1.4倍・壁こわし2倍を4秒（出現してすぐ）
+  water:{cd:10,first:4,n:[2,3],dur:[28,32]},      // 水：キャラを2〜3体 4〜5秒こおらせる
+  grass:{rate:0.08,bossRate:0.04},            // 草：毎秒 最大HPの1.5%回復（ボス自身は0.8%）
   light:{cd:15,first:2,dur:5,miss:1},           // 光：5秒間ベール。攻撃が100%無効（特効キャラは70%）
   dark:{red:0.8,resRed:0.6},                     // 闇：いる限り 攻撃・射程・速度が80%ダウン（特効キャラは60%ダウン）
   resist:{water:0.5,light:0.7},
   maxStack:3};   // 同じ属性の妨害ボスが複数いると少しずつ重なる（最大3体分）
 // 同じ属性の妨害ボスが何体分効いているか（1〜3）
 function disCnt(el){let n=0;for(const o of B.enemies)if(o.dis&&!o.dead&&o.el===el&&o.y>-0.6)n++;return Math.min(DIS.maxStack,n);}
-function disMiss(c,res){const g=B&&B.grd?B.grd.light:0;return Math.min(1,res?DIS.resist.light+0.1*(c-1):DIS.light.miss)*(1-g)*pandaF();}   // ベールやぶりでつらぬける     // 光：50→60→70%（軽減30→37→44%）
-function disDark(c,res){const g=B&&B.grd?B.grd.dark:0,red=Math.min(0.95,(res?DIS.dark.resRed:DIS.dark.red)+0.05*(c-1))*(1-g)*pandaF();return 1-red;}   // 体数で+5%ずつ、やみよけで軽減  // 闇：50→43→36%（軽減75→68→61%）       // 特効キャラは軽減：凍結時間×0.5／無効率30%／半減→75%
+function disMiss(c,res){const g=B&&B.grd?B.grd.light:0;return Math.min(1,res?DIS.resist.light+0.1*(c-1):DIS.light.miss)*(1-g)*pandaF()*dRed('dLight');}   // ベールやぶりでつらぬける     // 光：50→60→70%（軽減30→37→44%）
+function disDark(c,res){const g=B&&B.grd?B.grd.dark:0,red=Math.min(0.95,(res?DIS.dark.resRed:DIS.dark.red)+0.05*(c-1))*(1-g)*pandaF()*dRed('dDark');return 1-red;}   // 体数で+5%ずつ、やみよけで軽減  // 闇：50→43→36%（軽減75→68→61%）       // 特効キャラは軽減：凍結時間×0.5／無効率30%／半減→75%
 const DIS_NAME=['こおりの妨害','いやしの妨害','ほのおの妨害','ひかりの妨害','やみの妨害'];
 function hasSup(u,el){const s=statsOf(u);return s.el[el]>0;}
-function fireDef(e){return (DIS.fire.def+0.1*((e.fbN||1)-1))*pandaF();}   // 炎：防御30→40→50%
+function dRed(k){return 1-Math.min(90,TT()[k]||0)/100;}   // ギャラクシーの妨害よわめ
+function fireDef(e){return Math.min(0.85,DIS.fire.def+0.1*((e.fbN||1)-1))*pandaF()*dRed('dFire');}   // 炎：防御30→40→50%
 function disTick(e,dt){
   const live=B.enemies.filter(o=>!o.dead&&o.y>-0.6);
   // 同じ属性の妨害は先頭の1体がまとめて発動し、体数ぶん少しずつ強くなる（最大3体分）。草は3体まで重ねて回復
@@ -2312,11 +2326,11 @@ function disTick(e,dt){
       const gi=B.grd?B.grd.ice:new Set(),ks=[];for(let k=0;k<12;k++)if(S.form[k]!=null&&!(B.def[k]&&B.def[k].frz>0)&&!gi.has(slotPos(k).r))ks.push(k);   // こおりガードの壁はこおらない
       const n=Math.min(ks.length,DIS.water.n[0]+(Math.random()*(DIS.water.n[1]-DIS.water.n[0]+1)|0)+(c-1));
       for(let i=0;i<n;i++){const k=ks.splice(Math.random()*ks.length|0,1)[0],u=UN(S.form[k]),d=B.def[k]||(B.def[k]={cd:0.3,anim:0,ang:0}),p=slotPos(k);
-        const t=(rnd(DIS.water.dur[0],DIS.water.dur[1])+0.5*(c-1))*(hasSup(u,0)?DIS.resist.water:1)*pandaF();d.frz=t;d.frzM=t;
+        const t=(rnd(DIS.water.dur[0],DIS.water.dur[1])+0.5*(c-1))*(hasSup(u,0)?DIS.resist.water:1)*pandaF()*dRed('dWater');d.frz=t;d.frzM=t;
         fx({k:'ring',x:p.c+0.5,y:p.r+0.5,life:0.6,col:'#7fd8ff',r0:1.2,r1:0.2,w:6});fx({k:'num',x:p.c+0.5,y:p.r,life:1,text:hasSup(u,0)?'カチ…(軽減)':'カチーン!',col:'#7fd8ff',size:0.3,keep:1});}
       if(n)pow(e.x,e.y-0.8,'ヒュオォ!!','#7fd8ff',1.3);}}
   else if(e.el===1){e.hT=(e.hT||0)+dt;if(e.hT>=1){e.hT-=1;
-      live.forEach(o=>{if(o!==e&&o.t==='boss')return;const r=o===e?DIS.grass.bossRate:DIS.grass.rate;if(o.hp<o.max){const h=Math.round(o.max*r*pandaF());o.hp=Math.min(o.max,o.hp+h);o.healF=0.6;
+      live.forEach(o=>{if(o!==e&&o.t==='boss')return;const r=o===e?DIS.grass.bossRate:DIS.grass.rate;if(o.hp<o.max){const h=Math.round(o.max*r*pandaF()*dRed('dGrass'));o.hp=Math.min(o.max,o.hp+h);o.healF=0.6;
         if(Math.random()<0.5)fx({k:'num',x:o.x+rnd(-.2,.2),y:o.y-o.rad,life:0.6,text:'+'+h,col:'#5fd35f',size:0.24});}});}}
   else if(e.el===3){e.dT-=dt;if(e.dT<=0){e.dT=DIS.light.cd;
       live.forEach(o=>{if(o===e||o.t!=='boss'||o.dis&&o.el===3){o.veil=DIS.light.dur;o.veilN=c;}});
@@ -2376,7 +2390,7 @@ function update(dt){
     if(e.dis&&e.y>-0.6)disTick(e,dt);
     if(e.t==='gold'&&e.stun>0)e.stun-=dt;   // 金色はスタンが倍の速さで解ける
     if(e.stun>0){e.stun-=dt;continue;}
-    let sp=e.sp*(e.t==='gold'?1-(1-zoneSlow(e))*GOLD.slowRes:zoneSlow(e))*(1-Math.min(60,B.buff.slow)/100)*(1-TT().eSpd/100); if(e.slow>0){e.slow-=dt;sp*=e.t==='gold'?0.72:0.45;} if(e.fbT>0)sp*=1+(DIS.fire.spd-1+0.1*((e.fbN||1)-1))*pandaF();
+    let sp=e.sp*(e.t==='gold'?1-(1-zoneSlow(e))*GOLD.slowRes:zoneSlow(e))*(1-Math.min(60,B.buff.slow)/100)*(1-TT().eSpd/100); if(e.slow>0){e.slow-=dt;sp*=e.t==='gold'?0.72:0.45;} if(e.fbT>0)sp*=1+(DIS.fire.spd-1+0.1*((e.fbN||1)-1))*pandaF()*dRed('dFire');
     if(e.atkSeg&&e.t==='bomb'){const sg=e.atkSeg;e.atkSeg=null;e.dead=true;   // 壁にぶつかったらドカーン
       if(sg.hp>0){damageSeg(sg,bombDmg());}
       fx({k:'ring',x:e.x,y:e.y+0.3,life:0.6,col:'#ff6a2a',r0:0.2,r1:1.6,w:9});fx({k:'ring',x:e.x,y:e.y+0.3,life:0.4,col:'#ffd23f',r0:0.1,r1:1.1,w:6});
@@ -2384,7 +2398,7 @@ function update(dt){
       pow(e.x,e.y,'ドカーン!!','#ff6a2a',1.4);B.shake=Math.max(B.shake,10);continue;}
     if(e.atkSeg){const sg=e.atkSeg;
       if(sg.hp<=0){e.atkSeg=null;decide(e);}
-      else{e.atkT-=dt;if(e.atkT<=0){e.atkT=1.0;e.swing=1;damageSeg(sg,e.brk*Math.pow(B.info.segHp/ENEMY_BASE.segHp,DIFF.wallDmgCurve)*(e.fbT>0?1+(DIS.fire.brk-1+0.5*((e.fbN||1)-1))*pandaF():1));}}
+      else{e.atkT-=dt;if(e.atkT<=0){e.atkT=1.0;e.swing=1;damageSeg(sg,e.brk*Math.pow(B.info.segHp/ENEMY_BASE.segHp,DIFF.wallDmgCurve)*(e.fbT>0?1+(DIS.fire.brk-1+0.5*((e.fbN||1)-1))*pandaF()*dRed('dFire'):1));}}
       continue;}
     const dx=e.tx-e.x,dy=e.ty-e.y,d=Math.hypot(dx,dy),st=sp*dt;
     if(d<=st){e.x=e.tx;e.y=e.ty;
@@ -3447,6 +3461,12 @@ if(S.esV!==2){if(S.sel>=ES.base){const o=S.sel-ES.base;S.sel=esId(Math.floor(o/3
 if(isES(S.sel)?!esOpen(S.sel):S.sel>Math.min(S.cleared,MAXST-1))S.sel=Math.min(S.cleared,MAXST-1);
 // ギャラクシーの形が変わった時：解放済みの星をリセットしてコインを返す
 if(S.treeV!==3){if(S.tree&&S.tree.length){let rf=S.treeSpent||0;if(!rf)for(const id of S.tree){const n=TREE.N[id];if(n&&!n.root)rf+=tCost(n);}S.treeSpent=0;S.coins+=rf;S.tree=[];_TT=null;setTimeout(()=>toast(`🪐 ギャラクシーが新しくなりました！ 使ったコイン 🪙${rf.toLocaleString()} を返しました`,'q'),1500);}S.treeV=3;save();}
+// ダブルタップ・ピンチでの拡大をさせない（ギャラクシーの画面だけはピンチOK）
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!(e.target.closest&&e.target.closest('#treeOv')))e.preventDefault();},{passive:false});
+{let lastT=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastT<320&&!(e.target.closest&&e.target.closest('#treeOv,input,textarea'))){e.preventDefault();const el=e.target.closest&&e.target.closest('button,[data-act],[data-sk],[data-g],[data-tab],label,a');if(el)el.click();}lastT=t;},{passive:false});}
 applyTheme();syncMail();startEmoObserver();newField(S.sel);updateHeader();checkQuests();updateMenuBadge();renderBattleUI();resize();
 if(visMails().some(m=>!S.mail[m.id].read))setTimeout(()=>toast('📬 受信箱にメッセージが届いています（右上の ☰ から）','q'),600);
 requestAnimationFrame(loop);
